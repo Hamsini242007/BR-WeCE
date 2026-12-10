@@ -1,0 +1,285 @@
+
+[
+  {
+    "id": "business_name_type",
+    "category": "Business and audience",
+    "label": "Business name and type",
+    "question": "What is your business name and what type of business is it?"
+  },
+  {
+    "id": "business_offers",
+    "category": "Business and audience",
+    "label": "What the business offers",
+    "question": "What products or services does your business offer?"
+  },
+  {
+    "id": "target_audience",
+    "category": "Business and audience",
+    "label": "Target audience",
+    "question": "Who is the website intended for?"
+  },
+  {
+    "id": "location_market",
+    "category": "Business and audience",
+    "label": "Location or market",
+    "question": "Which location or market does your business serve?"
+  },
+  {
+    "id": "competitors_inspiration",
+    "category": "Business and audience",
+    "label": "Competitors or inspiration",
+    "question": "Are there any competitors or websites you would like us to take inspiration from?"
+  },
+  {
+    "id": "primary_goal",
+    "category": "Goals",
+    "label": "Primary goal of the website",
+    "question": "What is the main goal of the website?"
+  },
+  {
+    "id": "secondary_goals",
+    "category": "Goals",
+    "label": "Secondary goals",
+    "question": "Are there any secondary goals the website should achieve?"
+  },
+  {
+    "id": "success_measurement",
+    "category": "Goals",
+    "label": "How success is measured",
+    "question": "How will you measure whether the website is successful?"
+  },
+  {
+    "id": "main_call_to_action",
+    "category": "Goals",
+    "label": "Main call to action",
+    "question": "What action should visitors take on the website?"
+  },
+  {
+    "id": "number_of_pages",
+    "category": "Scope and features",
+    "label": "Number of pages",
+    "question": "How many pages should the website have?"
+  },
+  {
+    "id": "page_list",
+    "category": "Scope and features",
+    "label": "List of pages (sitemap)",
+    "question": "Which pages should the website include?"
+  },
+  {
+    "id": "key_features",
+    "category": "Scope and features",
+    "label": "Key features",
+    "question": "What specific features should the website include?"
+  },
+  {
+    "id": "contact_form",
+    "category": "Scope and features",
+    "label": "Contact or enquiry form",
+    "question": "Do you need a contact or enquiry form?"
+  },
+  {
+    "id": "online_selling_payments",
+    "category": "Scope and features",
+    "label": "Online selling or payments",
+    "question": "Should the website support online selling or payments?"
+  },
+  {
+    "id": "content_management",
+    "category": "Scope and features",
+    "label": "Content management (admin access)",
+    "question": "Do you need an admin area to manage website content?"
+  },
+  {
+    "id": "integrations",
+    "category": "Scope and features",
+    "label": "Integrations (social, maps, email)",
+    "question": "Which integrations, such as social media, maps or email, are required?"
+  },
+  {
+    "id": "multiple_languages",
+    "category": "Scope and features",
+    "label": "Multiple languages",
+    "question": "Should the website support more than one language?"
+  },
+  {
+    "id": "look_and_feel",
+    "category": "Design",
+    "label": "Look and feel (what “modern” means)",
+    "question": "What visual style or look and feel do you want?"
+  },
+  {
+    "id": "colour_palette",
+    "category": "Design",
+    "label": "Colour palette",
+    "question": "Do you have preferred brand or website colours?"
+  },
+  {
+    "id": "logo_brand_assets",
+    "category": "Design",
+    "label": "Logo and brand assets",
+    "question": "Do you have a logo and other brand assets to provide?"
+  },
+  {
+    "id": "fonts",
+    "category": "Design",
+    "label": "Fonts",
+    "question": "Do you have preferred fonts or typography guidelines?"
+  },
+  {
+    "id": "reference_websites",
+    "category": "Design",
+    "label": "Reference websites",
+    "question": "Can you share two or three websites you like and explain what you like about them?"
+  },
+  {
+    "id": "mobile_tablet_support",
+    "category": "Design",
+    "label": "Mobile and tablet support",
+    "question": "Should the website be optimised for mobile phones and tablets?"
+  },
+  {
+    "id": "text_supplier",
+    "category": "Content",
+    "label": "Who writes the text",
+    "question": "Who will write and provide the website text?"
+  },
+  {
+    "id": "images_video_supplier",
+    "category": "Content",
+    "label": "Who supplies images and video",
+    "question": "Who will provide the images and videos for the website?"
+  },
+  {
+    "id": "copywriting",
+    "category": "Content",
+    "label": "Copywriting needed",
+    "question": "Do you need copywriting services for the website?"
+  },
+  {
+    "id": "content_ready_date",
+    "category": "Content",
+    "label": "Date content will be ready",
+    "question": "By what date will all website content be ready?"
+  },
+  {
+    "id": "legal_pages",
+    "category": "Content",
+    "label": "Legal pages (privacy, terms)",
+    "question": "Which legal pages, such as a privacy policy or terms and conditions, are required?"
+  },
+  {
+    "id": "platform_tech_stack",
+    "category": "Technical",
+    "label": "Platform or tech stack",
+    "question": "Do you have a preferred platform or technology stack for the website?"
+  },
+  {
+    "id": "domain_name",
+    "category": "Technical",
+    "label": "Domain name",
+    "question": "Do you already own a domain name, or will one need to be arranged?"
+  },
+  {
+    "id": "hosting",
+    "category": "Technical",
+    "label": "Hosting",
+    "question": "Do you already have a hosting provider, or is hosting required?"
+  },
+  {
+    "id": "seo",
+    "category": "Technical",
+    "label": "SEO",
+    "question": "Do you require search engine optimisation (SEO)?"
+  },
+  {
+    "id": "analytics",
+    "category": "Technical",
+    "label": "Analytics",
+    "question": "Do you need website analytics or visitor tracking?"
+  },
+  {
+    "id": "accessibility_browser_support",
+    "category": "Technical",
+    "label": "Accessibility and browser support",
+    "question": "Are there specific accessibility requirements or browsers the website must support?"
+  },
+  {
+    "id": "security_performance",
+    "category": "Technical",
+    "label": "Security and performance",
+    "question": "Are there specific security or performance requirements?"
+  },
+  {
+    "id": "budget",
+    "category": "Budget and timeline",
+    "label": "Budget or range",
+    "question": "What is your budget or expected budget range?"
+  },
+  {
+    "id": "deadline",
+    "category": "Budget and timeline",
+    "label": "Deadline (what “quickly” means)",
+    "question": "What is the required completion or launch date?"
+  },
+  {
+    "id": "milestones",
+    "category": "Budget and timeline",
+    "label": "Milestones",
+    "question": "Are there specific project milestones or intermediate deadlines?"
+  },
+  {
+    "id": "payment_terms",
+    "category": "Budget and timeline",
+    "label": "Payment terms and schedule",
+    "question": "What payment terms and schedule do you expect?"
+  },
+  {
+    "id": "rush_priority",
+    "category": "Budget and timeline",
+    "label": "Rush or priority needs",
+    "question": "Are there any urgent or high-priority requirements?"
+  },
+  {
+    "id": "main_contact",
+    "category": "Project management",
+    "label": "Main point of contact",
+    "question": "Who will be the main point of contact for this project?"
+  },
+  {
+    "id": "communication_channel",
+    "category": "Project management",
+    "label": "Communication channel",
+    "question": "Which communication channel should we use for project updates?"
+  },
+  {
+    "id": "revision_rounds",
+    "category": "Project management",
+    "label": "Rounds of revisions",
+    "question": "How many rounds of revisions are expected?"
+  },
+  {
+    "id": "approval_process",
+    "category": "Project management",
+    "label": "Approval process",
+    "question": "Who will review and approve the work, and how will approval happen?"
+  },
+  {
+    "id": "definition_of_done",
+    "category": "Project management",
+    "label": "Definition of done",
+    "question": "What must be completed for you to consider this project finished?"
+  },
+  {
+    "id": "post_launch_support",
+    "category": "Project management",
+    "label": "Post-launch support and maintenance",
+    "question": "Do you require support or maintenance after launch?"
+  },
+  {
+    "id": "ownership_handover",
+    "category": "Project management",
+    "label": "Ownership and handover",
+    "question": "What files, access or documentation should be handed over at project completion?"
+  }
+]
