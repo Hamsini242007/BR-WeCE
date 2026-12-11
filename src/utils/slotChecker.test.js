@@ -35,6 +35,12 @@ const slots = [
     label: "Revision rounds",
     question: "How many revision rounds are expected?",
   },
+  {
+    id: "look_and_feel",
+    category: "Design",
+    label: "Look and feel",
+    question: "What visual style or look and feel do you want?",
+  },
 ];
 
 function runCheck(requestText, extractedItems) {
@@ -217,5 +223,132 @@ test("rejects invalid function arguments", () => {
   assert.throws(
     () => checkSlots({ requestText: "Hello", extractedItems: null, slots }),
     TypeError
+  );
+});
+
+test("rejects budget evidence assigned to deadline", () => {
+  const results = runCheck(
+    "My budget is ₹50,000.",
+    [
+      {
+        slotId: "deadline",
+        status: "Confirmed",
+        value: "50,000",
+        quote: "My budget is ₹50,000",
+      },
+    ]
+  );
+
+  const result = getSlot(results, "deadline");
+
+  assert.equal(result.status, "Unclear");
+  assert.equal(result.value, null);
+});
+
+test("rejects a page count assigned to budget", () => {
+  const results = runCheck(
+    "The website should have 5 pages.",
+    [
+      {
+        slotId: "budget",
+        status: "Confirmed",
+        value: "5 pages",
+        quote: "5 pages",
+      },
+    ]
+  );
+
+  const result = getSlot(results, "budget");
+
+  assert.equal(result.status, "Unclear");
+  assert.equal(result.value, null);
+});
+
+test("does not accept an unrelated quote for a slot", () => {
+  const results = runCheck(
+    "My business is ABC Bakery.",
+    [
+      {
+        slotId: "budget",
+        status: "Confirmed",
+        value: "ABC Bakery",
+        quote: "My business is ABC Bakery",
+      },
+    ]
+  );
+
+  assert.equal(getSlot(results, "budget").status, "Unclear");
+});
+
+test("does not confirm an empty quote", () => {
+  const results = runCheck(
+    "My business is ABC Bakery.",
+    [
+      {
+        slotId: "business_name_type",
+        status: "Confirmed",
+        value: "ABC Bakery",
+        quote: "",
+      },
+    ]
+  );
+
+  assert.equal(
+    getSlot(results, "business_name_type").status,
+    "Missing"
+  );
+});
+
+test("does not accept an unclear item from an unrelated slot", () => {
+  const results = runCheck(
+    "My business is ABC Bakery.",
+    [
+      {
+        slotId: "budget",
+        status: "Unclear",
+        value: null,
+        quote: "My business is ABC Bakery",
+      },
+    ]
+  );
+
+  assert.equal(getSlot(results, "budget").status, "Missing");
+});
+
+test("confirms ordinary look and feel evidence", () => {
+  const results = runCheck(
+    "I want the visual style to be minimalist.",
+    [
+      {
+        slotId: "look_and_feel",
+        status: "Confirmed",
+        value: "minimalist",
+        quote: "visual style to be minimalist",
+      },
+    ]
+  );
+
+  assert.equal(
+    getSlot(results, "look_and_feel").status,
+    "Confirmed"
+  );
+});
+
+test("does not confirm a page count without page-specific evidence", () => {
+  const results = runCheck(
+    "The project costs 5,000 rupees.",
+    [
+      {
+        slotId: "number_of_pages",
+        status: "Confirmed",
+        value: "5",
+        quote: "5,000 rupees",
+      },
+    ]
+  );
+
+  assert.equal(
+    getSlot(results, "number_of_pages").status,
+    "Unclear"
   );
 });
