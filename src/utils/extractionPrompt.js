@@ -27,9 +27,13 @@ DECISION RULES
 EVIDENCE RULES
 - Each evidence quote must be an exact, continuous substring of the original request.
 - Never paraphrase, correct, shorten, or invent a quote.
-- Every evidence value must be supported by its own quote. Use null if the wording mentions the topic but no safe specific value can be extracted.
+- Every non-null evidence value must be an exact, continuous substring of its own quote.
+- Each evidence value must represent ONE phrase or value only.
+- Never combine separate or non-adjacent phrases from a quote into one evidence value.
+- If a slot has multiple values or descriptions appearing in different parts of the request, create separate evidence objects, each with its own exact quote and value.
+- If a phrase is subjective or vague, preserve its exact wording as evidence. The application will decide its status using the fixed vague-word rules.
+- Use null when no safe specific value can be extracted.
 - Put ALL evidence belonging to one decision slot inside that slot's evidence array.
-- If the same slot has several values, include each value as a separate evidence object in that same array.
 - If statements conflict, preserve each conflicting statement as separate evidence. Do not choose a winner.
 - Never create two output records with the same slotId.
 - Return at most one item per slotId. Do not return slots that are not mentioned.
