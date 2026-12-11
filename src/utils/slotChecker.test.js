@@ -16,6 +16,29 @@ test("combines multiple values belonging to the same slot", () => {
   const request = "The site must have a contact form and an enquiry form.";
   const results = checkSlots({ requestText: request, slots: [slots.find((s) => s.id === "contact_form")], extractedItems: [{ slotId: "contact_form", status: "Confirmed", value: "contact and enquiry forms", evidence: [{ value: "contact form", quote: "contact form" }, { value: "enquiry form", quote: "enquiry form" }] }] });
   assert.equal(results.length, 1);
+  assert.equal(results[0].status, "Confirmed");
+  assert.equal(results[0].value, "contact form; enquiry form");
+  assert.equal(results[0].evidence.length, 2);
+});
+
+test("confirms compatible distinct values in a collection-style slot", () => {
+  const request = "The website must include a gallery. It must also include a booking system.";
+  const results = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "key_features")],
+    extractedItems: [{
+      slotId: "key_features",
+      status: "Confirmed",
+      value: null,
+      evidence: [
+        { value: "gallery", quote: "include a gallery" },
+        { value: "booking system", quote: "include a booking system" },
+      ],
+    }],
+  });
+
+  assert.equal(results[0].status, "Confirmed");
+  assert.equal(results[0].value, "gallery; booking system");
   assert.equal(results[0].evidence.length, 2);
 });
 
