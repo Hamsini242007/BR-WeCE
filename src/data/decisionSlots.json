@@ -1,285 +1,331 @@
-
 [
   {
     "id": "business_name_type",
     "category": "Business and audience",
     "label": "Business name and type",
-    "question": "What is your business name and what type of business is it?"
+    "question": "What is your business name and what type of business is it?",
+    "purpose": "Identify the client’s business name and business type."
   },
   {
     "id": "business_offers",
     "category": "Business and audience",
     "label": "What the business offers",
-    "question": "What products or services does your business offer?"
+    "question": "What products or services does your business offer?",
+    "purpose": "Capture the products or services the business provides."
   },
   {
     "id": "target_audience",
     "category": "Business and audience",
     "label": "Target audience",
-    "question": "Who is the website intended for?"
+    "question": "Who is the website intended for?",
+    "purpose": "Identify the people the website is intended to reach."
   },
   {
     "id": "location_market",
     "category": "Business and audience",
     "label": "Location or market",
-    "question": "Which location or market does your business serve?"
+    "question": "Which location or market does your business serve?",
+    "purpose": "Identify the geographic area or market served."
   },
   {
     "id": "competitors_inspiration",
     "category": "Business and audience",
     "label": "Competitors or inspiration",
-    "question": "Are there any competitors or websites you would like us to take inspiration from?"
+    "question": "Are there any competitors or websites you would like us to take inspiration from?",
+    "purpose": "Capture named competitors or reference websites and stated inspiration."
   },
   {
     "id": "primary_goal",
     "category": "Goals",
     "label": "Primary goal of the website",
-    "question": "What is the main goal of the website?"
+    "question": "What is the main goal of the website?",
+    "purpose": "Identify the main outcome the website is expected to achieve."
   },
   {
     "id": "secondary_goals",
     "category": "Goals",
     "label": "Secondary goals",
-    "question": "Are there any secondary goals the website should achieve?"
+    "question": "Are there any secondary goals the website should achieve?",
+    "purpose": "Capture additional outcomes that are explicitly secondary to the main goal."
   },
   {
     "id": "success_measurement",
     "category": "Goals",
     "label": "How success is measured",
-    "question": "How will you measure whether the website is successful?"
+    "question": "How will you measure whether the website is successful?",
+    "purpose": "Capture stated metrics or methods for judging whether the website succeeds."
   },
   {
     "id": "main_call_to_action",
     "category": "Goals",
     "label": "Main call to action",
-    "question": "What action should visitors take on the website?"
+    "question": "What action should visitors take on the website?",
+    "purpose": "Identify the primary action visitors should be encouraged to take."
   },
   {
     "id": "number_of_pages",
     "category": "Scope and features",
     "label": "Number of pages",
-    "question": "How many pages should the website have?"
+    "question": "How many pages should the website have?",
+    "purpose": "Capture the explicitly requested total number of website pages."
   },
   {
     "id": "page_list",
     "category": "Scope and features",
     "label": "List of pages (sitemap)",
-    "question": "Which pages should the website include?"
+    "question": "Which pages should the website include?",
+    "purpose": "Capture the names or types of pages requested for the site structure."
   },
   {
     "id": "key_features",
     "category": "Scope and features",
     "label": "Key features",
-    "question": "What specific features should the website include?"
+    "question": "What specific features should the website include?",
+    "purpose": "Capture specific website capabilities or functions requested."
   },
   {
     "id": "contact_form",
     "category": "Scope and features",
     "label": "Contact or enquiry form",
-    "question": "Do you need a contact or enquiry form?"
+    "question": "Do you need a contact or enquiry form?",
+    "purpose": "Determine whether a contact or enquiry form is required and any stated details."
   },
   {
     "id": "online_selling_payments",
     "category": "Scope and features",
     "label": "Online selling or payments",
-    "question": "Should the website support online selling or payments?"
+    "question": "Should the website support online selling or payments?",
+    "purpose": "Capture online ordering, selling, checkout and payment requirements."
   },
   {
     "id": "content_management",
     "category": "Scope and features",
     "label": "Content management (admin access)",
-    "question": "Do you need an admin area to manage website content?"
+    "question": "Do you need an admin area to manage website content?",
+    "purpose": "Capture requirements for an admin area or content-management capability."
   },
   {
     "id": "integrations",
     "category": "Scope and features",
     "label": "Integrations (social, maps, email)",
-    "question": "Which integrations, such as social media, maps or email, are required?"
+    "question": "Which integrations, such as social media, maps or email, are required?",
+    "purpose": "Capture requested third-party services or integrations such as social media and maps."
   },
   {
     "id": "multiple_languages",
     "category": "Scope and features",
     "label": "Multiple languages",
-    "question": "Should the website support more than one language?"
+    "question": "Should the website support more than one language?",
+    "purpose": "Capture the languages the website must support."
   },
   {
     "id": "look_and_feel",
     "category": "Design",
     "label": "Look and feel (what “modern” means)",
-    "question": "What visual style or look and feel do you want?"
+    "question": "What visual style or look and feel do you want?",
+    "purpose": "Capture the requested visual style; unresolved subjective descriptions remain Unclear."
   },
   {
     "id": "colour_palette",
     "category": "Design",
     "label": "Colour palette",
-    "question": "Do you have preferred brand or website colours?"
+    "question": "Do you have preferred brand or website colours?",
+    "purpose": "Capture explicitly preferred or required colours."
   },
   {
     "id": "logo_brand_assets",
     "category": "Design",
     "label": "Logo and brand assets",
-    "question": "Do you have a logo and other brand assets to provide?"
+    "question": "Do you have a logo and other brand assets to provide?",
+    "purpose": "Capture available or promised logos, brand guides and other brand assets."
   },
   {
     "id": "fonts",
     "category": "Design",
     "label": "Fonts",
-    "question": "Do you have preferred fonts or typography guidelines?"
+    "question": "Do you have preferred fonts or typography guidelines?",
+    "purpose": "Capture requested typefaces and typography rules."
   },
   {
     "id": "reference_websites",
     "category": "Design",
     "label": "Reference websites",
-    "question": "Can you share two or three websites you like and explain what you like about them?"
+    "question": "Can you share two or three websites you like and explain what you like about them?",
+    "purpose": "Capture specific example websites and what the client likes about them."
   },
   {
     "id": "mobile_tablet_support",
     "category": "Design",
     "label": "Mobile and tablet support",
-    "question": "Should the website be optimised for mobile phones and tablets?"
+    "question": "Should the website be optimised for mobile phones and tablets?",
+    "purpose": "Capture requirements for mobile phone and tablet usability."
   },
   {
     "id": "text_supplier",
     "category": "Content",
     "label": "Who writes the text",
-    "question": "Who will write and provide the website text?"
+    "question": "Who will write and provide the website text?",
+    "purpose": "Identify who will write or supply website text."
   },
   {
     "id": "images_video_supplier",
     "category": "Content",
     "label": "Who supplies images and video",
-    "question": "Who will provide the images and videos for the website?"
+    "question": "Who will provide the images and videos for the website?",
+    "purpose": "Identify who will supply photographs, illustrations or videos."
   },
   {
     "id": "copywriting",
     "category": "Content",
     "label": "Copywriting needed",
-    "question": "Do you need copywriting services for the website?"
+    "question": "Do you need copywriting services for the website?",
+    "purpose": "Determine whether copywriting services are required or excluded."
   },
   {
     "id": "content_ready_date",
     "category": "Content",
     "label": "Date content will be ready",
-    "question": "By what date will all website content be ready?"
+    "question": "By what date will all website content be ready?",
+    "purpose": "Capture the date by which text and other website content will be ready."
   },
   {
     "id": "legal_pages",
     "category": "Content",
     "label": "Legal pages (privacy, terms)",
-    "question": "Which legal pages, such as a privacy policy or terms and conditions, are required?"
+    "question": "Which legal pages, such as a privacy policy or terms and conditions, are required?",
+    "purpose": "Capture required legal pages such as privacy policies and terms."
   },
   {
     "id": "platform_tech_stack",
     "category": "Technical",
     "label": "Platform or tech stack",
-    "question": "Do you have a preferred platform or technology stack for the website?"
+    "question": "Do you have a preferred platform or technology stack for the website?",
+    "purpose": "Capture the preferred website platform, CMS or technical stack."
   },
   {
     "id": "domain_name",
     "category": "Technical",
     "label": "Domain name",
-    "question": "Do you already own a domain name, or will one need to be arranged?"
+    "question": "Do you already own a domain name, or will one need to be arranged?",
+    "purpose": "Capture an existing domain name or stated domain-registration requirement."
   },
   {
     "id": "hosting",
     "category": "Technical",
     "label": "Hosting",
-    "question": "Do you already have a hosting provider, or is hosting required?"
+    "question": "Do you already have a hosting provider, or is hosting required?",
+    "purpose": "Capture whether hosting exists or must be arranged."
   },
   {
     "id": "seo",
     "category": "Technical",
     "label": "SEO",
-    "question": "Do you require search engine optimisation (SEO)?"
+    "question": "Do you require search engine optimisation (SEO)?",
+    "purpose": "Capture stated search-engine-optimisation requirements."
   },
   {
     "id": "analytics",
     "category": "Technical",
     "label": "Analytics",
-    "question": "Do you need website analytics or visitor tracking?"
+    "question": "Do you need website analytics or visitor tracking?",
+    "purpose": "Capture requested analytics, tracking tools or measurement integrations."
   },
   {
     "id": "accessibility_browser_support",
     "category": "Technical",
     "label": "Accessibility and browser support",
-    "question": "Are there specific accessibility requirements or browsers the website must support?"
+    "question": "Are there specific accessibility requirements or browsers the website must support?",
+    "purpose": "Capture accessibility expectations and required browser compatibility."
   },
   {
     "id": "security_performance",
     "category": "Technical",
     "label": "Security and performance",
-    "question": "Are there specific security or performance requirements?"
+    "question": "Are there specific security or performance requirements?",
+    "purpose": "Capture security, HTTPS, loading-speed and performance requirements."
   },
   {
     "id": "budget",
     "category": "Budget and timeline",
     "label": "Budget or range",
-    "question": "What is your budget or expected budget range?"
+    "question": "What is your budget or expected budget range?",
+    "purpose": "Capture the stated project budget or budget range, including currency."
   },
   {
     "id": "deadline",
     "category": "Budget and timeline",
     "label": "Deadline (what “quickly” means)",
-    "question": "What is the required completion or launch date?"
+    "question": "What is the required completion or launch date?",
+    "purpose": "Capture the required project completion, delivery or launch date."
   },
   {
     "id": "milestones",
     "category": "Budget and timeline",
     "label": "Milestones",
-    "question": "Are there specific project milestones or intermediate deadlines?"
+    "question": "Are there specific project milestones or intermediate deadlines?",
+    "purpose": "Capture intermediate deliverables and their target dates."
   },
   {
     "id": "payment_terms",
     "category": "Budget and timeline",
     "label": "Payment terms and schedule",
-    "question": "What payment terms and schedule do you expect?"
+    "question": "What payment terms and schedule do you expect?",
+    "purpose": "Capture deposit, instalment, percentage and payment-trigger requirements."
   },
   {
     "id": "rush_priority",
     "category": "Budget and timeline",
     "label": "Rush or priority needs",
-    "question": "Are there any urgent or high-priority requirements?"
+    "question": "Are there any urgent or high-priority requirements?",
+    "purpose": "Capture urgency, priority constraints and external events driving timing."
   },
   {
     "id": "main_contact",
     "category": "Project management",
     "label": "Main point of contact",
-    "question": "Who will be the main point of contact for this project?"
+    "question": "Who will be the main point of contact for this project?",
+    "purpose": "Identify the person or role responsible for project communication and decisions."
   },
   {
     "id": "communication_channel",
     "category": "Project management",
     "label": "Communication channel",
-    "question": "Which communication channel should we use for project updates?"
+    "question": "Which communication channel should we use for project updates?",
+    "purpose": "Capture the requested channel and cadence for project updates."
   },
   {
     "id": "revision_rounds",
     "category": "Project management",
     "label": "Rounds of revisions",
-    "question": "How many rounds of revisions are expected?"
+    "question": "How many rounds of revisions are expected?",
+    "purpose": "Capture the number of revision cycles; preserve conflicting counts as separate evidence."
   },
   {
     "id": "approval_process",
     "category": "Project management",
     "label": "Approval process",
-    "question": "Who will review and approve the work, and how will approval happen?"
+    "question": "Who will review and approve the work, and how will approval happen?",
+    "purpose": "Capture who reviews work and what approvals or sequence are required."
   },
   {
     "id": "definition_of_done",
     "category": "Project management",
     "label": "Definition of done",
-    "question": "What must be completed for you to consider this project finished?"
+    "question": "What must be completed for you to consider this project finished?",
+    "purpose": "Capture the client’s explicit conditions for considering the project complete."
   },
   {
     "id": "post_launch_support",
     "category": "Project management",
     "label": "Post-launch support and maintenance",
-    "question": "Do you require support or maintenance after launch?"
+    "question": "Do you require support or maintenance after launch?",
+    "purpose": "Capture the duration and scope of support required after launch."
   },
   {
     "id": "ownership_handover",
     "category": "Project management",
     "label": "Ownership and handover",
-    "question": "What files, access or documentation should be handed over at project completion?"
+    "question": "What files, access or documentation should be handed over at project completion?",
+    "purpose": "Capture files, credentials, access and documentation to be handed over."
   }
 ]
