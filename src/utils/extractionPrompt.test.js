@@ -1,90 +1,29 @@
-
 import test from "node:test";
 import assert from "node:assert/strict";
-
+import slots from "../data/decisionSlots.json" with { type: "json" };
 import { buildExtractionPrompt } from "./extractionPrompt.js";
 
-const sampleSlots = [
-  {
-    id: "business_name_type",
-    category: "Business and audience",
-    label: "Business name and type",
-    question: "What is your business name and type?",
-  },
-  {
-    id: "number_of_pages",
-    category: "Scope and features",
-    label: "Number of pages",
-    question: "How many pages are required?",
-  },
-];
-
-test("includes the supplied decision slots", () => {
-  const prompt = buildExtractionPrompt(sampleSlots);
-
-  assert.match(prompt, /business_name_type/);
-  assert.match(prompt, /number_of_pages/);
+test("provides all actual slot definitions including purpose", () => {
+  const prompt = buildExtractionPrompt(slots);
+  assert.equal(slots.length, 47);
+  for (const slot of slots) {
+    assert.ok(slot.purpose, `${slot.id} needs a purpose`);
+    assert.ok(prompt.includes(slot.id));
+    assert.ok(prompt.includes(slot.purpose));
+  }
 });
 
-test("instructs the model to return JSON only", () => {
-  const prompt = buildExtractionPrompt(sampleSlots);
-
-  assert.match(prompt, /valid JSON only/i);
-  assert.match(prompt, /Do not include Markdown fences/i);
+test("requires one output record per slot and grouped evidence", () => {
+  const prompt = buildExtractionPrompt(slots);
+  assert.match(prompt, /Never create two output records with the same slotId/);
+  assert.match(prompt, /ALL evidence belonging to one decision slot inside that slot's evidence array/);
+  assert.match(prompt, /preserve each conflicting statement as separate evidence/);
 });
 
-test("defines Confirmed and Unclear statuses", () => {
-  const prompt = buildExtractionPrompt(sampleSlots);
-
-  assert.match(prompt, /Confirmed/);
-  assert.match(prompt, /Unclear/);
+test("does not ask the model to write the final brief", () => {
+  assert.match(buildExtractionPrompt(slots), /never write a brief/);
 });
 
-test("instructs the model to omit Missing slots", () => {
-  const prompt = buildExtractionPrompt(sampleSlots);
-
-  assert.match(prompt, /Do not return Missing items/i);
-  assert.match(prompt, /Omit slots that are not mentioned/i);
-});
-
-test("requires exact supporting quotes", () => {
-  const prompt = buildExtractionPrompt(sampleSlots);
-
-  assert.match(prompt, /exact quote copied/i);
-  assert.match(prompt, /continuous substring/i);
-  assert.match(prompt, /Never create a quote/i);
-});
-
-test("prevents the model from writing the final brief", () => {
-  const prompt = buildExtractionPrompt(sampleSlots);
-
-  assert.match(prompt, /Write a project brief/i);
-  assert.match(prompt, /Generate client questions/i);
-});
-
-test("instructs the model not to resolve contradictions itself", () => {
-  const prompt = buildExtractionPrompt(sampleSlots);
-
-  assert.match(prompt, /contradictory values/i);
-  assert.match(prompt, /Do not choose one/i);
-});
-
-test("rejects invalid slot input", () => {
-  assert.throws(
-    () => buildExtractionPrompt(null),
-    TypeError
-  );
-
-  assert.throws(
-    () => buildExtractionPrompt([
-      { id: "test", category: "Test" },
-    ]),
-    TypeError
-  );
-});
-
-test("supports an empty slot list", () => {
-  const prompt = buildExtractionPrompt([]);
-
-  assert.match(prompt, /DECISION SLOTS/);
+test("rejects slot definitions without purpose", () => {
+  assert.throws(() => buildExtractionPrompt([{ id: "x", category: "c", label: "l", question: "q" }]), TypeError);
 });

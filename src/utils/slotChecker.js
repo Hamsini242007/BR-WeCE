@@ -1,87 +1,19 @@
 
 import { findVagueWords } from "./vagueWordMatcher.js";
 
-const DATE_OR_TIME_PATTERN =
-  /\b(?:today|tomorrow|tonight|next\s+(?:week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|this\s+(?:week|month)|end\s+of\s+(?:the\s+)?month|in\s+\d+\s+(?:days?|weeks?|months?)|by\s+(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}\b)/i;
+import { findVagueWords } from "./vagueWordMatcher.js";
 
-const PAGE_COUNT_PATTERN =
-  /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+pages?\b/i;
+const DATE_PATTERN = /\b(?:today|tomorrow|tonight|next\s+(?:week|month)|by\s+(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2})|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2})\b/i;
 
-const REVISION_COUNT_PATTERN =
-  /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:rounds?|revisions?)\b/i;
-
-const BUDGET_AMOUNT_PATTERN =
-  /(?:[$₹£€]\s?\d[\d,]*(?:\.\d+)?|â‚¹\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s*(?:inr|usd|eur|gbp|rupees?|dollars?|euros?|pounds?)\b)/i;
-
-const SLOT_EVIDENCE_PATTERNS = {
-  number_of_pages: PAGE_COUNT_PATTERN,
-  deadline: DATE_OR_TIME_PATTERN,
-  content_ready_date: DATE_OR_TIME_PATTERN,
-  revision_rounds: REVISION_COUNT_PATTERN,
-  budget: BUDGET_AMOUNT_PATTERN,
+const SLOT_PATTERNS = {
+  number_of_pages: /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+pages?\b/i,
+  deadline: DATE_PATTERN,
+  content_ready_date: DATE_PATTERN,
+  revision_rounds: /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:rounds?|revisions?)\b/i,
+  budget: /(?:[$₹£€]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s*(?:inr|usd|eur|gbp|rupees?|dollars?|euros?|pounds?)\b)/i,
 };
 
-// Additional evidence terms for slots whose wording may differ
-// from the actual language used in a client request.
-const SLOT_ALIASES = {
-  number_of_pages: ["pages", "page count"],
-  deadline: ["deadline", "launch", "due date", "completion date"],
-  content_ready_date: [
-    "content ready",
-    "text ready",
-    "content",
-    "photographs ready",
-  ],
-  revision_rounds: ["revision", "revisions", "rounds"],
-  budget: ["budget", "cost", "price", "spend"],
-};
-
-const IGNORED_ANCHORS = new Set([
-  "what",
-  "which",
-  "who",
-  "how",
-  "when",
-  "where",
-  "why",
-  "are",
-  "is",
-  "the",
-  "a",
-  "an",
-  "and",
-  "or",
-  "for",
-  "to",
-  "of",
-  "in",
-  "on",
-  "do",
-  "does",
-  "should",
-  "would",
-  "will",
-  "must",
-  "can",
-  "your",
-  "you",
-  "we",
-  "i",
-  "my",
-  "our",
-  "it",
-  "be",
-  "have",
-  "has",
-  "include",
-  "required",
-  "expected",
-  "specific",
-  "website",
-  "project",
-]);
-
-function normalizeText(value) {
+function normalize(value) {
   return value
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
@@ -97,79 +29,35 @@ function quoteExists(requestText, quote) {
   );
 }
 
-function valueAppearsInQuote(value, quote) {
+function valueInQuote(value, quote) {
+  return (
+    typeof value === "string" &&
+    value.trim().length > 0 &&
+    normalize(quote).includes(normalize(value))
+  );
+}
+
+function validateEvidence(slot, evidence, requestText) {
   if (
-    typeof value !== "string" ||
-    value.trim().length === 0
+    !evidence ||
+    typeof evidence !== "object" ||
+    !quoteExists(requestText, evidence.quote)
   ) {
     return false;
   }
 
-  return normalizeText(quote).includes(normalizeText(value));
-}
-
-function getSlotAnchors(slot) {
-  const words = [
-    slot.id,
-    slot.label,
-    slot.question,
-  ]
-    .filter((value) => typeof value === "string")
-    .join(" ")
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(
-      (word) => word.length > 1 && !IGNORED_ANCHORS.has(word)
-    );
-
-  const aliases = SLOT_ALIASES[slot.id] ?? [];
-
-  return [
-    ...new Set([
-      ...words,
-      ...aliases.map((alias) => alias.toLowerCase()),
-    ]),
-  ];
-}
-
-function supportsSlot(slot, quote, validateFormat = true) {
-  if (typeof quote !== "string" || !quote.trim()) {
+  if (evidence.value !== null && typeof evidence.value !== "string") {
     return false;
   }
 
-  const normalizedQuote = normalizeText(quote);
-  const anchors = getSlotAnchors(slot);
-
-  const hasMatchingAnchor = anchors.some((anchor) => {
-    const escaped = anchor.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-    return new RegExp(`\\b${escaped}\\b`, "i").test(
-      normalizedQuote
-    );
-  });
-
-  if (!hasMatchingAnchor) {
+  if (
+    evidence.value !== null &&
+    !valueInQuote(evidence.value, evidence.quote)
+  ) {
     return false;
-  }
-
-  // Strict format checks are only required for Confirmed values.
-  if (validateFormat) {
-    const pattern = SLOT_EVIDENCE_PATTERNS[slot.id];
-
-    if (pattern && !pattern.test(quote)) {
-      return false;
-    }
   }
 
   return true;
-}
-
-function getUniqueValues(items) {
-  return [
-    ...new Set(
-      items.map((item) => normalizeText(item.value))
-    ),
-  ];
 }
 
 export function checkSlots({
@@ -187,76 +75,115 @@ export function checkSlots({
     );
   }
 
-  return slots.map((slot) => {
-    const matchingItems = extractedItems.filter(
-      (item) => item?.slotId === slot.id
-    );
+  const allowed = new Set(slots.map((slot) => slot.id));
+  const seen = new Set();
 
-    // First verify that every quote actually exists in the request.
-    const quotedItems = matchingItems.filter((item) =>
-      quoteExists(requestText, item.quote)
-    );
-
-    // Then verify slot relevance, extracted value and specificity.
-    const confirmedItems = quotedItems.filter(
-      (item) =>
-        item.status === "Confirmed" &&
-        supportsSlot(slot, item.quote) &&
-        valueAppearsInQuote(item.value, item.quote) &&
-        findVagueWords(item.value).length === 0
-    );
-
-    const unclearItems = quotedItems.filter(
-      (item) =>
-        item.status === "Unclear" &&
-        supportsSlot(slot, item.quote, false)
-    );
-
-    // A genuine quote that fails confirmation checks is not
-    // silently accepted as Confirmed.
-    const rejectedConfirmedItems = quotedItems.filter(
-      (item) =>
-        item.status === "Confirmed" &&
-        !confirmedItems.includes(item)
-    );
-
-    const uniqueValues = getUniqueValues(confirmedItems);
-    const hasConflict = uniqueValues.length > 1;
-
-    let status = "Missing";
-    let value = null;
-    let evidence = [];
-
+  for (const item of extractedItems) {
     if (
-      hasConflict ||
-      unclearItems.length > 0 ||
-      rejectedConfirmedItems.length > 0
+      !item ||
+      typeof item.slotId !== "string" ||
+      !allowed.has(item.slotId)
     ) {
-      status = "Unclear";
-
-      evidence = [
-        ...confirmedItems,
-        ...unclearItems,
-        ...rejectedConfirmedItems,
-      ].map((item) => ({
-        quote: item.quote,
-        value: item.value ?? null,
-      }));
-    } else if (confirmedItems.length > 0) {
-      status = "Confirmed";
-      value = confirmedItems[0].value;
-
-      evidence = confirmedItems.map((item) => ({
-        quote: item.quote,
-        value: item.value,
-      }));
+      throw new Error(
+        "Extraction contains an unknown or invalid slotId"
+      );
     }
 
-    return {
+    if (seen.has(item.slotId)) {
+      throw new Error(
+        `Duplicate slotId returned by model: ${item.slotId}`
+      );
+    }
+
+    seen.add(item.slotId);
+
+    if (!Array.isArray(item.evidence) || item.evidence.length === 0) {
+      throw new Error(
+        `Slot ${item.slotId} must contain at least one evidence item`
+      );
+    }
+
+    if (!["Confirmed", "Unclear"].includes(item.status)) {
+      throw new Error(
+        `Invalid status for slot ${item.slotId}`
+      );
+    }
+  }
+
+  return slots.map((slot) => {
+    const item = extractedItems.find(
+      (entry) => entry.slotId === slot.id
+    );
+
+    const base = {
       slotId: slot.id,
       category: slot.category,
       label: slot.label,
       question: slot.question,
+      status: "Missing",
+      value: null,
+      evidence: [],
+    };
+
+    if (!item) {
+      return base;
+    }
+
+    const evidence = item.evidence
+      .filter((entry) =>
+        validateEvidence(slot, entry, requestText)
+      )
+      .map((entry) => ({
+        quote: entry.quote,
+        value: entry.value,
+      }));
+
+    if (evidence.length === 0) {
+      return base;
+    }
+
+    const values = [
+      ...new Map(
+        evidence
+          .filter((entry) => typeof entry.value === "string")
+          .map((entry) => [normalize(entry.value), entry.value])
+      ).values(),
+    ];
+
+    const hasNullEvidence = evidence.some(
+      (entry) => entry.value === null
+    );
+
+    const vague = evidence.some(
+      (entry) =>
+        typeof entry.value === "string" &&
+        findVagueWords(entry.value).length > 0
+    );
+
+    // Different values are not automatically contradictions.
+    // The extraction status preserves the model's assessment
+    // of whether the evidence is compatible or contradictory.
+    const pattern = SLOT_PATTERNS[slot.id];
+
+    const slotMismatch =
+      pattern &&
+      evidence.some((entry) => !pattern.test(entry.quote));
+
+    const status =
+      item.status === "Confirmed" &&
+      !hasNullEvidence &&
+      !vague &&
+      !slotMismatch &&
+      values.length > 0
+        ? "Confirmed"
+        : "Unclear";
+    // Combine distinct compatible values belonging to this slot.
+    const value =
+      status === "Confirmed" ? values.join("; ") : null;
+
+
+    return {
+      ...base,
       status,
       value,
       evidence,
