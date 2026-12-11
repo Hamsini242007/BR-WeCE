@@ -1,6 +1,8 @@
 
 import { findVagueWords } from "./vagueWordMatcher.js";
 
+import { findVagueWords } from "./vagueWordMatcher.js";
+
 const DATE_PATTERN = /\b(?:today|tomorrow|tonight|next\s+(?:week|month)|by\s+(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2})|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2})\b/i;
 
 const SLOT_PATTERNS = {
@@ -58,7 +60,11 @@ function validateEvidence(slot, evidence, requestText) {
   return true;
 }
 
-export function checkSlots({ requestText, extractedItems, slots }) {
+export function checkSlots({
+  requestText,
+  extractedItems,
+  slots,
+}) {
   if (typeof requestText !== "string") {
     throw new TypeError("requestText must be a string");
   }
