@@ -35,6 +35,12 @@ const slots = [
     label: "Revision rounds",
     question: "How many revision rounds are expected?",
   },
+  {
+    id: "look_and_feel",
+    category: "Design",
+    label: "Look and feel",
+    question: "What visual style or look and feel do you want?",
+  },
 ];
 
 function runCheck(requestText, extractedItems) {
@@ -218,4 +224,24 @@ test("rejects invalid function arguments", () => {
     () => checkSlots({ requestText: "Hello", extractedItems: null, slots }),
     TypeError
   );
+});
+test("demotes a confirmed vague design value to unclear", () => {
+  const results = runCheck(
+    "I want it to look modern.",
+    [
+      {
+        slotId: "look_and_feel",
+        status: "Confirmed",
+        value: "modern",
+        quote: "I want it to look modern.",
+      },
+    ]
+  );
+
+  const result = getSlot(results, "look_and_feel");
+
+  assert.equal(result.status, "Unclear");
+  assert.equal(result.value, null);
+  assert.equal(result.evidence.length, 1);
+  assert.equal(result.evidence[0].quote, "I want it to look modern.");
 });

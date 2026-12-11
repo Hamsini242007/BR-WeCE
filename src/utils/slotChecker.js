@@ -1,4 +1,4 @@
-
+import { findVagueWords } from "./vagueWordMatcher.js";
 const DATE_OR_TIME_PATTERN =
   /\b(?:today|tomorrow|tonight|next\s+(?:week|month|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|this\s+(?:week|month)|end\s+of\s+(?:the\s+)?month|in\s+\d+\s+(?:days?|weeks?|months?)|by\s+(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}\b)/i;
 
@@ -85,7 +85,8 @@ export function checkSlots({ requestText, extractedItems, slots }) {
       (item) =>
         item.status === "Confirmed" &&
         valueAppearsInQuote(item.value, item.quote) &&
-        supportsSlot(slot.id, item.quote)
+        supportsSlot(slot.id, item.quote) &&
+        findVagueWords(item.value).length === 0
     );
 
     const unclearItems = quotedItems.filter(
