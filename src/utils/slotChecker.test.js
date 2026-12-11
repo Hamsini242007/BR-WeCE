@@ -52,3 +52,71 @@ test("marks absent slots Missing for the rule-based fallback", () => {
 test("handles very short and contradictory input without inventing evidence", () => {
   assert.equal(find(run("Hi", []), "number_of_pages").status, "Missing");
 });
+
+test("retains an exact quote but downgrades a paraphrased value", () => {
+  const request = "I will provide the text and photographs.";
+
+  const results = checkSlots({
+    requestText: request,
+    slots: [slots.find((s) => s.id === "images_video_supplier")],
+    extractedItems: [{
+      slotId: "images_video_supplier",
+      status: "Confirmed",
+      value: "I will provide the photographs",
+      evidence: [{
+        value: "I will provide the photographs",
+        quote: "I will provide the text and photographs",
+      }],
+    }],
+  });
+
+  assert.equal(results[0].evidence.length, 1);
+  assert.equal(
+    results[0].evidence[0].quote,
+    "I will provide the text and photographs"
+  );
+  assert.equal(results[0].evidence[0].value, null);
+  assert.equal(results[0].status, "Unclear");
+  assert.equal(results[0].value, null);
+});
+
+test("does not confirm a list when the extracted value omits words", () => {
+  const request =
+    "The pages must be Home, About, Menu, Gallery and Contact.";
+
+  const results = checkSlots({
+    requestText: request,
+    slots: [slots.find((s) => s.id === "page_list")],
+    extractedItems: [{
+      slotId: "page_list",
+      status: "Confirmed",
+      value: "Home, About, Menu, Gallery, Contact",
+      evidence: [{
+        value: "Home, About, Menu, Gallery, Contact",
+        quote: "Home, About, Menu, Gallery and Contact",
+      }],
+    }],
+  });
+
+  assert.equal(results[0].evidence.length, 1);
+  assert.equal(results[0].evidence[0].value, null);
+  assert.equal(results[0].status, "Unclear");
+});
+
+test("still rejects evidence with a fabricated quote", () => {
+  const results = run(
+    "My business is ABC Bakery.",
+    [{
+      slotId: "business_name_type",
+      status: "Confirmed",
+      value: "ABC Bakery",
+      evidence: [{
+        value: "ABC Bakery",
+        quote: "My business is XYZ Cafe",
+      }],
+    }]
+  );
+
+  assert.equal(find(results, "business_name_type").status, "Missing");
+  assert.equal(find(results, "business_name_type").evidence.length, 0);
+});
