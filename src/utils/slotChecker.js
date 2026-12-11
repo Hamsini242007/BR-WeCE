@@ -3,12 +3,54 @@ import { findVagueWords } from "./vagueWordMatcher.js";
 
 const DATE_PATTERN = /\b(?:today|tomorrow|tonight|next\s+(?:week|month)|by\s+(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2})|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2})\b/i;
 
-const SLOT_PATTERNS = {
+export const SLOT_EVIDENCE_PATTERNS = {
+  business_name_type: /\b(?:my|our|the)\s+(?:business|company|brand|shop|store|restaurant|agency|studio|bakery|clinic|salon|firm)\s+(?:name\s+is|is|called|named)\b|\b(?:business|company|brand)\s+name\s+(?:is|:)|\b(?:called|named|known as)\b/i,
+  business_offers: /\b(?:offer|offers|offering|sell|sells|selling|provide|provides|providing|products?|services?|speciali[sz]e|speciali[sz]es)\b/i,
+  target_audience: /\b(?:target audience|audience|customers?|clients?|visitors?|users?|for children|for adults|for students|for businesses|aimed at|intended for|serves? [\w ]+ people)\b/i,
+  location_market: /\b(?:located in|based in|location|market|serve|serves|serving|operate in|operates in|operating in|customers in|across [A-Z][\w-]*)\b/i,
+  competitors_inspiration: /\b(?:competitors?|inspiration|inspired by|take inspiration|similar to|alternative to|rival|benchmark)\b/i,
+  primary_goal: /\b(?:primary goal|main goal|main objective|primary objective|goal is|aim is|purpose is|objective is|increase sales|generate leads|build awareness|drive bookings)\b/i,
+  secondary_goals: /\b(?:secondary goal|additional goal|also want|another goal|other objective|secondary objective)\b/i,
+  success_measurement: /\b(?:measure success|success metric|key performance indicator|\bKPI\b|conversion rate|number of leads|visitor numbers|track success|measure performance)\b/i,
+  main_call_to_action: /\b(?:call to action|CTA|click|book|booking|subscribe|sign up|register|contact us|request a quote|make an enquiry|place an order)\b/i,
   number_of_pages: /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+pages?\b/i,
-  deadline: DATE_PATTERN,
-  content_ready_date: DATE_PATTERN,
-  revision_rounds: /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:rounds?|revisions?)\b/i,
+  page_list: /\b(?:pages?\s+(?:must|should|will|include)|sitemap|home(?:page)?|about(?: us)? page|contact page|services page|menu page|gallery page|landing page|product page|pricing page)\b/i,
+  key_features: /\b(?:feature|features|functionality|functionalities|capability|capabilities|search function|filtering|booking system|user accounts?|dashboard|chatbot|gallery|catalogue|catalog)\b/i,
+  contact_form: /\b(?:contact form|enquiry form|inquiry form|contact us form|message form)\b/i,
+  online_selling_payments: /\b(?:online sell|e-commerce|ecommerce|online store|checkout|payment|payments|pay online|shopping cart|cart|online order|accept orders|sell online)\b/i,
+  content_management: /\b(?:content management|CMS|admin(?:istrator)? area|admin panel|admin access|manage content|edit content|update content|content editor)\b/i,
+  integrations: /\b(?:integrat(?:e|ion|ions)|connect to|connect with|social media|google maps|maps integration|email integration|mailchimp|whatsapp integration|third-party service)\b/i,
+  multiple_languages: /\b(?:multiple languages|more than one language|multi-lingual|multilingual|bilingual|language support|languages?\s+(?:English|Spanish|French|Hindi|Kannada))\b/i,
+  look_and_feel: /\b(?:look and feel|visual style|design style|aesthetic|modern|minimalist|minimal|traditional|playful|professional|luxurious|bold design|clean design)\b/i,
+  colour_palette: /\b(?:colou?rs?|palette|colour scheme|color scheme|brand colours|brand colors|hex codes?)\b/i,
+  logo_brand_assets: /\b(?:logo|brand assets?|brand guidelines?|brand guide|brand kit|style guide|visual identity)\b/i,
+  fonts: /\b(?:fonts?|typefaces?|typography|font family|font style)\b/i,
+  reference_websites: /\b(?:reference websites?|example websites?|websites? (?:I|we) like|inspiration websites?|website references?|URL|urls)\b/i,
+  mobile_tablet_support: /\b(?:mobile|tablet|responsive|phone|smartphone|mobile-friendly|mobile support|tablet support)\b/i,
+  text_supplier: /\b(?:write the (?:website )?text|provide the (?:website )?text|supply the (?:website )?text|text content|website copy|copy will be written|content writer|client will write|we will write)\b/i,
+  images_video_supplier: /\b(?:images?|photographs?|photos?|videos?|visual assets?|provide.*(?:images?|photos?|videos?)|supply.*(?:images?|photos?|videos?))\b/i,
+  copywriting: /\b(?:copywriting|copywriter|write the copy|writing website content|content writing service)\b/i,
+  content_ready_date: /\b(?:content|text|copy|images?|photos?|videos?).{0,45}(?:ready|available|delivered|provided|supplied)\b|\b(?:ready|available|delivered|provided|supplied).{0,45}(?:content|text|copy|images?|photos?|videos?)\b/i,
+  legal_pages: /\b(?:privacy policy|privacy page|terms(?: and conditions| of service| of use)?|legal pages?|cookie policy|disclaimer)\b/i,
+  platform_tech_stack: /\b(?:platform|tech stack|technology stack|WordPress|Shopify|Wix|Webflow|React|Next\.js|Laravel|Django|framework|CMS platform)\b/i,
+  domain_name: /\b(?:domain|domain name|website address|URL to register|domain registration)\b/i,
+  hosting: /\b(?:hosting|hosted|web host|hosting provider|server hosting|deploy(?:ment)?)\b/i,
+  seo: /\b(?:SEO|search engine optimisation|search engine optimization|search rankings|keyword optimisation|keyword optimization)\b/i,
+  analytics: /\b(?:analytics|Google Analytics|visitor tracking|traffic tracking|track visitors|tracking pixel|Matomo)\b/i,
+  accessibility_browser_support: /\b(?:accessibility|WCAG|screen reader|keyboard navigation|browser support|browsers?|Chrome|Firefox|Safari|Edge|compatibility)\b/i,
+  security_performance: /\b(?:security|secure|HTTPS|SSL|performance|page speed|loading speed|load time|uptime|caching|encryption)\b/i,
   budget: /(?:[$₹£€]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s*(?:inr|usd|eur|gbp|rupees?|dollars?|euros?|pounds?)\b)/i,
+  deadline: DATE_PATTERN,
+  milestones: /\b(?:milestone|milestones|phase|phases|stage|stages|interim delivery|first draft|design approval|beta release)\b/i,
+  payment_terms: /\b(?:payment terms?|payment schedule|deposit|instalment|installment|upfront|on completion|upon delivery|advance payment|percentage of (?:the )?(?:total|fee|cost))\b/i,
+  rush_priority: /\b(?:ASAP|urgent|urgency|rush|priority|high-priority|expedited|time-sensitive|before the event|launch event|hard deadline)\b/i,
+  main_contact: /\b(?:main point of contact|primary contact|project contact|contact person|decision maker|decision-maker|liaison|will be the contact)\b/i,
+  communication_channel: /\b(?:communicat(?:e|ion)|updates? via|contact via|WhatsApp|Slack|email|phone calls?|video calls?|weekly meetings?|daily updates?)\b/i,
+  revision_rounds: /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:rounds?|revisions?)\b/i,
+  approval_process: /\b(?:approval|approve|sign-off|signoff|review process|review and approve|client review|who will review|approval workflow)\b/i,
+  definition_of_done: /\b(?:definition of done|consider(?:ed)? complete|project complete|completion criteria|acceptance criteria|done when|finished when|final deliverable accepted)\b/i,
+  post_launch_support: /\b(?:post-launch|after launch|maintenance|ongoing support|support period|warranty|bug fixes after|technical support)\b/i,
+  ownership_handover: /\b(?:ownership|handover|hand over|transfer ownership|source files|source code|credentials|login details|documentation|admin access transfer|intellectual property)\b/i,
 };
 
 function normalize(value) {
@@ -149,11 +191,12 @@ export function checkSlots({
         findVagueWords(entry.value).length > 0
     );
 
-    const pattern = SLOT_PATTERNS[slot.id];
+    const pattern = SLOT_EVIDENCE_PATTERNS[slot.id];
 
+    // Fail closed: every decision slot must have an explicit semantic guard.
+    // A quote that exists in the request is not sufficient if it belongs to another slot.
     const slotMismatch =
-      pattern &&
-      evidence.some((entry) => !pattern.test(entry.quote));
+      !pattern || evidence.some((entry) => !pattern.test(entry.quote));
 
     const status =
       item.status === "Confirmed" &&

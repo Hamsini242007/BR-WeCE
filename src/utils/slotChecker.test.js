@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import slots from "../data/decisionSlots.json" with { type: "json" };
-import { checkSlots } from "./slotChecker.js";
+import { checkSlots, SLOT_EVIDENCE_PATTERNS } from "./slotChecker.js";
 
 const selected = slots.filter((slot) => ["business_name_type", "number_of_pages", "revision_rounds", "deadline"].includes(slot.id));
 const run = (requestText, extractedItems) => checkSlots({ requestText, extractedItems, slots: selected });
@@ -119,4 +119,35 @@ test("still rejects evidence with a fabricated quote", () => {
 
   assert.equal(find(results, "business_name_type").status, "Missing");
   assert.equal(find(results, "business_name_type").evidence.length, 0);
+});
+
+test("defines a semantic evidence guard for every decision slot", () => {
+  assert.equal(slots.length, 47);
+  assert.deepEqual(
+    Object.keys(SLOT_EVIDENCE_PATTERNS).sort(),
+    slots.map((slot) => slot.id).sort()
+  );
+});
+
+test("does not confirm a page-count quote when assigned to any other slot", () => {
+  const requestText = "The website should have 4 pages.";
+
+  for (const slot of slots) {
+    const result = checkSlots({
+      requestText,
+      slots: [slot],
+      extractedItems: [{
+        slotId: slot.id,
+        status: "Confirmed",
+        value: "4 pages",
+        evidence: [{ value: "4 pages", quote: requestText }],
+      }],
+    })[0];
+
+    if (slot.id === "number_of_pages") {
+      assert.equal(result.status, "Confirmed", slot.id);
+    } else {
+      assert.notEqual(result.status, "Confirmed", slot.id);
+    }
+  }
 });
