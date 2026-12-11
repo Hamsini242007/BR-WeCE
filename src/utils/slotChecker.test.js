@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import slots from "../data/decisionSlots.json" with { type: "json" };
-import { checkSlots } from "./slotChecker.js";
+import { checkSlots, SLOT_EVIDENCE_PATTERNS } from "./slotChecker.js";
 
 const selected = slots.filter((slot) => ["business_name_type", "number_of_pages", "revision_rounds", "deadline"].includes(slot.id));
 const run = (requestText, extractedItems) => checkSlots({ requestText, extractedItems, slots: selected });
@@ -16,6 +16,29 @@ test("combines multiple values belonging to the same slot", () => {
   const request = "The site must have a contact form and an enquiry form.";
   const results = checkSlots({ requestText: request, slots: [slots.find((s) => s.id === "contact_form")], extractedItems: [{ slotId: "contact_form", status: "Confirmed", value: "contact and enquiry forms", evidence: [{ value: "contact form", quote: "contact form" }, { value: "enquiry form", quote: "enquiry form" }] }] });
   assert.equal(results.length, 1);
+  assert.equal(results[0].status, "Confirmed");
+  assert.equal(results[0].value, "contact form; enquiry form");
+  assert.equal(results[0].evidence.length, 2);
+});
+
+test("confirms compatible distinct values in a collection-style slot", () => {
+  const request = "The website must include a gallery. It must also include a booking system.";
+  const results = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "key_features")],
+    extractedItems: [{
+      slotId: "key_features",
+      status: "Confirmed",
+      value: null,
+      evidence: [
+        { value: "gallery", quote: "include a gallery" },
+        { value: "booking system", quote: "include a booking system" },
+      ],
+    }],
+  });
+
+  assert.equal(results[0].status, "Confirmed");
+  assert.equal(results[0].value, "gallery; booking system");
   assert.equal(results[0].evidence.length, 2);
 });
 
@@ -119,4 +142,35 @@ test("still rejects evidence with a fabricated quote", () => {
 
   assert.equal(find(results, "business_name_type").status, "Missing");
   assert.equal(find(results, "business_name_type").evidence.length, 0);
+});
+
+test("defines a semantic evidence guard for every decision slot", () => {
+  assert.equal(slots.length, 47);
+  assert.deepEqual(
+    Object.keys(SLOT_EVIDENCE_PATTERNS).sort(),
+    slots.map((slot) => slot.id).sort()
+  );
+});
+
+test("does not confirm a page-count quote when assigned to any other slot", () => {
+  const requestText = "The website should have 4 pages.";
+
+  for (const slot of slots) {
+    const result = checkSlots({
+      requestText,
+      slots: [slot],
+      extractedItems: [{
+        slotId: slot.id,
+        status: "Confirmed",
+        value: "4 pages",
+        evidence: [{ value: "4 pages", quote: requestText }],
+      }],
+    })[0];
+
+    if (slot.id === "number_of_pages") {
+      assert.equal(result.status, "Confirmed", slot.id);
+    } else {
+      assert.notEqual(result.status, "Confirmed", slot.id);
+    }
+  }
 });

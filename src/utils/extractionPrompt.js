@@ -31,6 +31,8 @@ EVIDENCE RULES
 - Each evidence value must represent ONE phrase or value only.
 - Never combine separate or non-adjacent phrases from a quote into one evidence value.
 - If a slot has multiple values or descriptions appearing in different parts of the request, create separate evidence objects, each with its own exact quote and value.
+- Multiple distinct values for one slot are NOT automatically contradictory. First decide whether the slot can legitimately contain several values. For collection-style slots (for example features, page names, audiences, services, integrations, goals, languages, or reference websites), combine all explicitly stated compatible values into that one slot and mark it Confirmed when each value is clear. Keep each value in its own evidence object; the application combines the verified values.
+- For single-value slots (for example a page count, budget, deadline, or number of revision rounds), mark the slot Unclear only when the statements genuinely conflict for the same scope or condition. Different values that describe separate milestones, phases, options, or conditions are not automatically conflicts.
 - If a phrase is subjective or vague, preserve its exact wording as evidence. The application will decide its status using the fixed vague-word rules.
 - Use null when no safe specific value can be extracted.
 - Put ALL evidence belonging to one decision slot inside that slot's evidence array.
@@ -52,7 +54,7 @@ OUTPUT SHAPE
   ]
 }
 
-For a slot with multiple distinct or contradictory values, set status to Unclear and value to null, and retain every supported statement in evidence. For one clear value, status may be Confirmed and value must be supported by its evidence. For a mentioned but unresolved topic, use Unclear and null. Every item must have at least one evidence object.
+For a slot with multiple compatible values, set status to Confirmed and retain every supported value in separate evidence objects. For genuinely incompatible values, set status to Unclear and value to null, and retain every supported statement in evidence. For one clear value, status may be Confirmed and value must be supported by its evidence. For a mentioned but unresolved topic, use Unclear and null. Every item must have at least one evidence object.
 
 DECISION SLOT DEFINITIONS (use the purpose to understand what belongs in each slot):
 ${JSON.stringify(definitions, null, 2)}
