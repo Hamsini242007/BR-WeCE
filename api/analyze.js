@@ -9,7 +9,7 @@ const slotsUrl = new URL("../src/data/decisionSlots.json", import.meta.url);
 async function loadSlots() {
   return JSON.parse(await readFile(slotsUrl, "utf8"));
 }
-function makeSchema(slots) {
+export function makeSchema(slots) {
   return {
     type: "object",
     properties: {

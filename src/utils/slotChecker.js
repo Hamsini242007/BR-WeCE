@@ -1,8 +1,6 @@
 
 import { findVagueWords } from "./vagueWordMatcher.js";
 
-import { findVagueWords } from "./vagueWordMatcher.js";
-
 const DATE_PATTERN = /\b(?:today|tomorrow|tonight|next\s+(?:week|month)|by\s+(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2})|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2})\b/i;
 
 const SLOT_PATTERNS = {
@@ -37,27 +35,13 @@ function valueInQuote(value, quote) {
   );
 }
 
-function validateEvidence(slot, evidence, requestText) {
-  if (
-    !evidence ||
-    typeof evidence !== "object" ||
-    !quoteExists(requestText, evidence.quote)
-  ) {
-    return false;
-  }
-
-  if (evidence.value !== null && typeof evidence.value !== "string") {
-    return false;
-  }
-
-  if (
-    evidence.value !== null &&
-    !valueInQuote(evidence.value, evidence.quote)
-  ) {
-    return false;
-  }
-
-  return true;
+function validEvidenceShape(evidence, requestText) {
+  return (
+    evidence &&
+    typeof evidence === "object" &&
+    quoteExists(requestText, evidence.quote) &&
+    (evidence.value === null || typeof evidence.value === "string")
+  );
 }
 
 export function checkSlots({
@@ -131,11 +115,16 @@ export function checkSlots({
 
     const evidence = item.evidence
       .filter((entry) =>
-        validateEvidence(slot, entry, requestText)
+        validEvidenceShape(entry, requestText)
       )
       .map((entry) => ({
         quote: entry.quote,
-        value: entry.value,
+        // Never trust a value that cannot be verified inside its quote.
+        value:
+          entry.value !== null &&
+          valueInQuote(entry.value, entry.quote)
+            ? entry.value
+            : null,
       }));
 
     if (evidence.length === 0) {
@@ -160,9 +149,6 @@ export function checkSlots({
         findVagueWords(entry.value).length > 0
     );
 
-    // Different values are not automatically contradictions.
-    // The extraction status preserves the model's assessment
-    // of whether the evidence is compatible or contradictory.
     const pattern = SLOT_PATTERNS[slot.id];
 
     const slotMismatch =
@@ -177,10 +163,9 @@ export function checkSlots({
       values.length > 0
         ? "Confirmed"
         : "Unclear";
-    // Combine distinct compatible values belonging to this slot.
+
     const value =
       status === "Confirmed" ? values.join("; ") : null;
-
 
     return {
       ...base,
