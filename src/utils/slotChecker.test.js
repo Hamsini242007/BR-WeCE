@@ -656,3 +656,99 @@ test("accepts a number that appears as a complete token in its quote", () => {
   assert.equal(slot.status, "Confirmed");
   assert.equal(slot.value, "10");
 });
+test("recognises explicit requirements from the Crumb & Co. bakery request", () => {
+  const cases = [
+    {
+      id: "business_name_type",
+      quote: "I own a bakery called Crumb & Co.",
+      value: "Crumb & Co.",
+    },
+    {
+      id: "location_market",
+      quote: "We serve customers across Bengaluru.",
+      value: "Bengaluru",
+    },
+    {
+      id: "competitors_inspiration",
+      quote: "I like the websites of Magnolia Bakery and Theobroma",
+      value: "Magnolia Bakery and Theobroma",
+    },
+    {
+      id: "page_list",
+      quote: "The website should have exactly 5 pages: Home, About Us, Menu, Gallery and Contact.",
+      value: "Home, About Us, Menu, Gallery and Contact",
+    },
+    {
+      id: "key_features",
+      quote: "It must include a product gallery, a contact form and an enquiry form.",
+      value: "product gallery",
+    },
+    {
+      id: "integrations",
+      quote: "Include Instagram integration and a Google Maps location.",
+      value: "Instagram integration and a Google Maps location",
+    },
+    {
+      id: "multiple_languages",
+      quote: "The website must be in English and Kannada.",
+      value: "English and Kannada",
+    },
+    {
+      id: "fonts",
+      quote: "Use Poppins for headings and Open Sans for body text.",
+      value: "Poppins for headings and Open Sans for body text",
+    },
+    {
+      id: "reference_websites",
+      quote: "I like the websites of Magnolia Bakery and Theobroma",
+      value: "Magnolia Bakery and Theobroma",
+    },
+    {
+      id: "text_supplier",
+      quote: "I will provide all website text and product photographs.",
+      value: "I will provide all website text",
+    },
+    {
+      id: "deadline",
+      quote: "The website must launch by 30 January 2027.",
+      value: "30 January 2027",
+    },
+    {
+      id: "milestones",
+      quote: "I would like a design milestone by 15 January",
+      value: "design milestone by 15 January",
+    },
+    {
+      id: "payment_terms",
+      quote: "Payment will be 30% upfront, 40% after design approval and 30% after final delivery.",
+      value: "30% upfront, 40% after design approval and 30% after final delivery",
+    },
+    {
+      id: "definition_of_done",
+      quote: "The project is complete when all 5 pages and agreed features work, payments are functional, and the website is deployed.",
+      value: "all 5 pages and agreed features work, payments are functional, and the website is deployed",
+    },
+  ];
+
+  for (const scenario of cases) {
+    const result = checkSlots({
+      requestText: scenario.quote,
+      slots: [slots.find((slot) => slot.id === scenario.id)],
+      extractedItems: [{
+        slotId: scenario.id,
+        status: "Confirmed",
+        value: scenario.value,
+        evidence: [{
+          value: scenario.value,
+          quote: scenario.quote,
+        }],
+      }],
+    })[0];
+
+    assert.equal(
+      result.status,
+      "Confirmed",
+      `${scenario.id} should recognise its explicit evidence`
+    );
+  }
+});
