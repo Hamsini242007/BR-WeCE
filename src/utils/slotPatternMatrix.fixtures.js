@@ -1,7 +1,7 @@
 // One compact, representative, non-vague evidence example for each decision slot.
 // Keep every quote verbatim and every value as a substring of its quote.
 export const SLOT_EVIDENCE_FIXTURES = [
-  { slotId: "business_name_type", quote: "My bakery is called Sunflower Bakes", value: "Sunflower Bakes" },
+  { slotId: "business_name", quote: "My bakery is called Sunflower Bakes", value: "Sunflower Bakes" },
   { slotId: "business_offers", quote: "Our bakery sells sourdough bread", value: "sourdough bread" },
   { slotId: "target_audience", quote: "The website is intended for university students", value: "university students" },
   { slotId: "location_market", quote: "We are based in Bengaluru", value: "Bengaluru" },

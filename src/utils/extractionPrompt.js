@@ -23,6 +23,8 @@ DECISION RULES
 - Unclear: the topic is mentioned but is ambiguous, incomplete, subjective, or contradictory.
 - Do not return Missing. The application derives Missing slots from the complete decision-slot list.
 - Never infer or fill gaps from common practice.
+- Business name means the brand or business name only. Do not combine its type or location into that value.
+- What the business offers may include an explicitly stated business description or type (for example, “a vegetarian cafe” or “a home decor business”), as well as explicitly named products or services.
 
 EVIDENCE RULES
 - Each evidence quote must be the shortest exact, continuous substring that clearly supports its value.

@@ -2,10 +2,10 @@
 import { findVagueWords } from "./vagueWordMatcher.js";
 
 export const SLOT_EVIDENCE_PATTERNS = {
-  business_name_type: /\b(?:my|our|the)\s+(?:business|company|brand|shop|store|restaurant|agency|studio|bakery|clinic|salon|firm)\s+(?:name\s+is|is|called|named)\b|\b(?:business|company|brand)\s+name\s+(?:is|:)|\b(?:called|named|known as)\b/i,
-  business_offers: /\b(?:(?:my|our|the)\s+)?(?:business|company|brand|bakery|shop|store|restaurant|agency|studio|clinic|salon|firm)\s+(?:offer(?:s|ing)?|sell(?:s|ing)?)\s+(?:\w+\s+){0,3}\w+\b|\b(?:we|I)\s+(?:offer|sell)\s+(?:\w+\s+){0,3}\w+\b|\bprovid(?:e|es|ing)\s+(?:\w+\s+){0,3}(?:products?|services?)\b|\bspeciali[sz]e[sd]?\b/i,
+  business_name: /\b(?:my|our|the)\s+(?:business|company|brand|shop|store|restaurant|agency|studio|bakery|clinic|salon|firm)\s+(?:name\s+is|is|called|named)\b|\b(?:business|company|brand)\s+name\s+(?:is|:)|\b(?:called|named|known as)\b/i,
+  business_offers: /\b(?:(?:my|our|the)\s+)?(?:business|company|brand|bakery|shop|store|restaurant|agency|studio|clinic|salon|firm)\s+(?:offer(?:s|ing)?|sell(?:s|ing)?)\s+(?:\w+\s+){0,3}\w+\b|\b(?:we|I)\s+(?:offer|sell)\s+(?:\w+\s+){0,3}\w+\b|\bprovid(?:e|es|ing)\s+(?:\w+\s+){0,3}(?:products?|services?)\b|\bspeciali[sz]e[sd]?\b|\b(?:a|an)\s+(?:[\w-]+\s+){0,3}(?:business|cafe|caf\u00e9|restaurant|shop|store|agency|studio|bakery|clinic|salon|gym)\b/i,
   target_audience: /\b(?:target (?:audience|customers?|users?)|audience (?:is|includes|consists of)|aimed at|intended for|designed for|for children|for adults|for students|for businesses|serves? [\w ]+ people)\b/i,
-  location_market: /\b(?:located in|based in|location|market|serve|serves|serving|operate in|operates in|operating in|customers in|across [A-Z][\w-]*)\b/i,
+  location_market: /\b(?:located in|based in|location|market|serve|serves|serving|operate in|operates in|operating in|customers in|across [A-Z][\w-]*)\b|\bin\s+(?!(?:English|Kannada|Hindi|Spanish|French)\b)[A-Z][\p{L}-]+/u,
   competitors_inspiration: /\b(?:competitors?|inspiration|inspired by|take inspiration|similar to|alternative to|rival|benchmark|I like the websites? of)\b/i,
   primary_goal: /\b(?:primary goal|main goal|main objective|primary objective|goal of (?:the )?(?:website|site)|objective of (?:the )?(?:website|site)|increase sales|generate leads|build awareness|drive bookings)\b/i,
   secondary_goals: /\b(?:secondary goal|additional goal|also want|another goal|other objective|secondary objective)\b/i,
@@ -13,9 +13,9 @@ export const SLOT_EVIDENCE_PATTERNS = {
   main_call_to_action: /\b(?:call to action|CTA|click|book(?:\s+(?:now|a|an|your))?|subscribe|sign up|register|contact us|request a quote|make an enquiry|place an order)\b/i,
   number_of_pages: /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+pages?\b/i,
   page_list: /\b(?:pages?\s*(?::|are|must|should|will|include)|sitemap|home(?:page)?|about(?: us)? page|contact page|services page|menu page|gallery page|landing page|product page|pricing page)\b/i,
-  key_features: /\b(?:feature|features|functionality|functionalities|capability|capabilities|search function|filtering|booking system|user accounts?|dashboard|chatbot|gallery|catalogue|catalog)\b/i,  contact_form: /\b(?:contact form|enquiry form|inquiry form|contact us form|message form)\b/i,
-  online_selling_payments: /\b(?:online sell|e-commerce|ecommerce|online store|checkout|payment|payments|pay online|shopping cart|cart|online order|accept orders|sell online)\b/i,
-  content_management: /\b(?:content management|CMS|admin(?:istrator)? area|admin panel|admin access|manage content|edit content|update content|content editor)\b/i,
+  key_features: /\b(?:feature|features|functionality|functionalities|capability|capabilities|search function|filtering|booking system|user accounts?|dashboard|chatbot|gallery|catalogue|catalog|browse products by category|search for products|add (?:items|products) to (?:their |the )?cart|place orders|view class schedules|book (?:fitness )?sessions online|manage inventory|update prices|view orders)\b/i,  contact_form: /\b(?:contact form|enquiry form|inquiry form|contact us form|message form)\b/i,
+  online_selling_payments: /\b(?:online sell|e-commerce|ecommerce|online store|checkout|payment|payments|pay online|shopping cart|cart|online order|accept orders|place orders|sell online)\b/i,
+  content_management: /\b(?:content management|CMS|admin(?:istrator)? area|admin panel|admin access|manage content|edit content|update content|content editor|\badmin\b.{0,60}\b(?:add|update|manage|view|edit|delete)\b)\b/i,
   integrations: /\b(?:integrat(?:e|ion|ions)|connect to|connect with|social media|instagram|google maps|maps integration|email integration|mailchimp|whatsapp integration|third-party service)\b/i,
   multiple_languages: /\b(?:multiple languages|more than one language|multi-lingual|multilingual|bilingual|language support|languages?\s+(?:English|Spanish|French|Hindi|Kannada)|in\s+(?:English|Kannada)(?:\s+and\s+(?:English|Kannada))?)\b/i,
   look_and_feel: /\b(?:look and feel|visual style|design style|aesthetic|modern|minimalist|minimal|traditional|playful|professional|luxurious|bold design|clean design)\b/i,
@@ -29,7 +29,7 @@ export const SLOT_EVIDENCE_PATTERNS = {
   copywriting: /\b(?:copywriting|copywriter|write the copy|writing website content|content writing service)\b/i,
   content_ready_date: /\b(?:content|text|copy|images?|photos?|videos?).{0,45}(?:ready|available|delivered|provided|supplied)\b|\b(?:ready|available|delivered|provided|supplied).{0,45}(?:content|text|copy|images?|photos?|videos?)\b/i,
   legal_pages: /\b(?:privacy policy|privacy page|terms(?: and conditions| of service| of use)?|legal pages?|cookie policy|disclaimer)\b/i,
-  platform_tech_stack: /\b(?:platform|tech stack|technology stack|WordPress|Shopify|Wix|Webflow|React|Next\.js|Laravel|Django|framework|CMS platform)\b/i,
+  platform_tech_stack: /\b(?:platform|tech stack|technology stack|WordPress|Shopify|Wix|Webflow|React|Next\.js|Laravel|Django|Node\.?js|Express|MongoDB|PostgreSQL|MySQL|Firebase|Supabase|framework|CMS platform)\b/i,
   domain_name: /\b(?:domain|domain name|website address|URL to register|domain registration)\b/i,
   hosting: /\b(?:hosting|hosted|web host|hosting provider|server hosting|deploy(?:ment)?)\b/i,
   seo: /\b(?:SEO|search engine optimisation|search engine optimization|search rankings|keyword optimisation|keyword optimization)\b/i,
@@ -37,7 +37,7 @@ export const SLOT_EVIDENCE_PATTERNS = {
   accessibility_browser_support: /\b(?:accessibility|WCAG|screen reader|keyboard navigation|browser support|browsers?|Chrome|Firefox|Safari|Edge|compatibility)\b/i,
   security_performance: /\b(?:security|secure|HTTPS|SSL|performance|page speed|loading speed|load time|uptime|caching|encryption)\b/i,
   budget: /(?:[$₹£€]\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s*(?:inr|usd|eur|gbp|rupees?|dollars?|euros?|pounds?)\b)/i,
-  deadline: /\b(?:deadline|due date|launch date|go[ -]?live date|completion date|delivery date|website launch|site launch|launch by|website must launch|deliver by|complete by|must go live)\b.{0,60}\b(?:today|tomorrow|tonight|next\s+(?:week|month)|by\s+)?(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{4})\b|\b(?:today|tomorrow|tonight|next\s+(?:week|month)|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{4})\b.{0,60}\b(?:deadline|due date|launch|go[ -]?live|completion|delivery)\b/i,
+  deadline: /\b(?:deadline|due date|launch date|go[ -]?live date|completion date|delivery date|website launch|site launch|launch by|website must launch|deliver by|delivery (?:is )?required by|complete by|must go live)\b.{0,60}\b(?:today|tomorrow|tonight|next\s+(?:week|month)|by\s+)?(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{4})\b|\b(?:today|tomorrow|tonight|next\s+(?:week|month)|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}|\d{1,2}\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{4})\b.{0,60}\b(?:deadline|due date|launch|go[ -]?live|completion|delivery)\b/i,
   milestones: /\b(?:milestone|milestones|phase|phases|stage|stages|interim delivery|first draft|design approval|beta release)\b/i,
   payment_terms: /\b(?:payment terms?|payment schedule|payment will be|deposit|instalment|installment|upfront|on completion|upon delivery|after design approval|after final delivery|advance payment|percentage of (?:the )?(?:total|fee|cost)|\d+\s*%\s*(?:upfront|after|on|upon))\b/i,
   rush_priority: /\b(?:ASAP|urgent|urgency|rush|priority|high-priority|expedited|time-sensitive|before the event|launch event|hard deadline)\b/i,
@@ -78,6 +78,30 @@ function valueInQuote(value, quote) {
   }
 
   return ` ${normalizedQuote} `.includes(` ${normalizedValue} `);
+}
+
+const STANDALONE_BRAND_NAME = /^(?:[A-Z][a-z]+[A-Z][A-Za-z0-9]*|[A-Z]{2,})(?:\s+[A-Z][A-Za-z0-9]*)*$/u;
+
+function matchesSlotEvidence(slot, entry, requestText) {
+  const pattern = SLOT_EVIDENCE_PATTERNS[slot.id];
+  if (!pattern) return false;
+  if (slot.id !== "business_name") return pattern.test(entry.quote);
+
+  const contextualMatch = pattern.test(entry.quote);
+  const quoteStart = requestText.indexOf(entry.quote);
+  const quoteEnd = quoteStart + entry.quote.length;
+  const before = requestText.slice(Math.max(0, quoteStart - 60), quoteStart);
+  const after = requestText.slice(quoteEnd, quoteEnd + 80);
+  const hasBusinessContext =
+    /\b(?:for|business|company|brand)\s*(?::|is|named|called)?\s*$/iu.test(before) ||
+    /^\s*,?\s*(?:is\s+)?(?:a|an)\b/iu.test(after);
+  const standaloneBrandMatch =
+    typeof entry.value === "string" &&
+    entry.quote.trim() === entry.value.trim() &&
+    STANDALONE_BRAND_NAME.test(entry.value.trim()) &&
+    hasBusinessContext;
+
+  return contextualMatch || standaloneBrandMatch;
 }
 
 function validEvidenceShape(evidence, requestText) {
@@ -287,10 +311,9 @@ export function checkSlots({
     // Fail closed: every decision slot must have an explicit semantic guard.
     // A quote that exists in the request is not sufficient if it belongs to another slot.
     const slotMismatch =
-      !pattern || evidence.some((entry) => !pattern.test(entry.quote));
+      !pattern || evidence.some((entry) => !matchesSlotEvidence(slot, entry, requestText));
 
     const status =
-      item.status === "Confirmed" &&
       !hasInvalidEvidence &&
       !hasNullEvidence &&
       !hasContradictoryValues &&

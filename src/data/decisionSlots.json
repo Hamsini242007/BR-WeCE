@@ -1,17 +1,17 @@
 [
   {
-    "id": "business_name_type",
+    "id": "business_name",
     "category": "Business and audience",
-    "label": "Business name and type",
-    "question": "What is your business name and what type of business is it?",
-    "purpose": "Identify the client’s business name and business type."
+    "label": "Business name",
+    "question": "What is your business name?",
+    "purpose": "Capture only the explicitly stated name of the business or brand. Do not include its business type or location."
   },
   {
     "id": "business_offers",
     "category": "Business and audience",
     "label": "What the business offers",
     "question": "What products or services does your business offer?",
-    "purpose": "Capture the products or services the business provides."
+    "purpose": "Capture explicitly stated products, services, activities, or a plain-language description of the business type (for example, a vegetarian cafe or a home decor business). Do not infer specific products or services beyond the wording."
   },
   {
     "id": "target_audience",
