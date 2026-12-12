@@ -5,14 +5,14 @@ const DATE_PATTERN = /\b(?:today|tomorrow|tonight|next\s+(?:week|month)|by\s+(?:
 
 export const SLOT_EVIDENCE_PATTERNS = {
   business_name_type: /\b(?:my|our|the)\s+(?:business|company|brand|shop|store|restaurant|agency|studio|bakery|clinic|salon|firm)\s+(?:name\s+is|is|called|named)\b|\b(?:business|company|brand)\s+name\s+(?:is|:)|\b(?:called|named|known as)\b/i,
-  business_offers: /\b(?:offer|offers|offering|sell|sells|selling|provide|provides|providing|products?|services?|speciali[sz]e|speciali[sz]es)\b/i,
-  target_audience: /\b(?:target audience|audience|customers?|clients?|visitors?|users?|for children|for adults|for students|for businesses|aimed at|intended for|serves? [\w ]+ people)\b/i,
+  business_offers: /\b(?:(?:my|our|the)\s+)?(?:business|company|brand|bakery|shop|store|restaurant|agency|studio|clinic|salon|firm)\s+(?:offer(?:s|ing)?|sell(?:s|ing)?)\s+(?:\w+\s+){0,3}\w+\b|\b(?:we|I)\s+(?:offer|sell)\s+(?:\w+\s+){0,3}\w+\b|\bprovid(?:e|es|ing)\s+(?:\w+\s+){0,3}(?:products?|services?)\b|\b(?:products?|services?|speciali[sz]e[sd]?)\b/i,
+  target_audience: /\b(?:target audience|audience|customers?|visitors?|users?|for children|for adults|for students|for businesses|aimed at|intended for|serves? [\w ]+ people)\b/i,
   location_market: /\b(?:located in|based in|location|market|serve|serves|serving|operate in|operates in|operating in|customers in|across [A-Z][\w-]*)\b/i,
   competitors_inspiration: /\b(?:competitors?|inspiration|inspired by|take inspiration|similar to|alternative to|rival|benchmark)\b/i,
   primary_goal: /\b(?:primary goal|main goal|main objective|primary objective|goal is|aim is|purpose is|objective is|increase sales|generate leads|build awareness|drive bookings)\b/i,
   secondary_goals: /\b(?:secondary goal|additional goal|also want|another goal|other objective|secondary objective)\b/i,
   success_measurement: /\b(?:measure success|success metric|key performance indicator|\bKPI\b|conversion rate|number of leads|visitor numbers|track success|measure performance)\b/i,
-  main_call_to_action: /\b(?:call to action|CTA|click|book|booking|subscribe|sign up|register|contact us|request a quote|make an enquiry|place an order)\b/i,
+  main_call_to_action: /\b(?:call to action|CTA|click|book(?:\s+(?:now|a|an|your))?|subscribe|sign up|register|contact us|request a quote|make an enquiry|place an order)\b/i,
   number_of_pages: /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+pages?\b/i,
   page_list: /\b(?:pages?\s+(?:must|should|will|include)|sitemap|home(?:page)?|about(?: us)? page|contact page|services page|menu page|gallery page|landing page|product page|pricing page)\b/i,
   key_features: /\b(?:feature|features|functionality|functionalities|capability|capabilities|search function|filtering|booking system|user accounts?|dashboard|chatbot|gallery|catalogue|catalog)\b/i,
@@ -27,7 +27,7 @@ export const SLOT_EVIDENCE_PATTERNS = {
   fonts: /\b(?:fonts?|typefaces?|typography|font family|font style)\b/i,
   reference_websites: /\b(?:reference websites?|example websites?|websites? (?:I|we) like|inspiration websites?|website references?|URL|urls)\b/i,
   mobile_tablet_support: /\b(?:mobile|tablet|responsive|phone|smartphone|mobile-friendly|mobile support|tablet support)\b/i,
-  text_supplier: /\b(?:write the (?:website )?text|provide the (?:website )?text|supply the (?:website )?text|text content|website copy|copy will be written|content writer|client will write|we will write)\b/i,
+  text_supplier: /\b(?:write the (?:website )?text|provide the (?:website )?text|supply the (?:website )?text|text content|website copy|copy will be written|content writer|(?:client|developer|we|I|they) will write(?: all)? (?:website )?(?:text|content|copy)|client will write|we will write)\b/i,
   images_video_supplier: /\b(?:images?|photographs?|photos?|videos?|visual assets?|provide.*(?:images?|photos?|videos?)|supply.*(?:images?|photos?|videos?))\b/i,
   copywriting: /\b(?:copywriting|copywriter|write the copy|writing website content|content writing service)\b/i,
   content_ready_date: /\b(?:content|text|copy|images?|photos?|videos?).{0,45}(?:ready|available|delivered|provided|supplied)\b|\b(?:ready|available|delivered|provided|supplied).{0,45}(?:content|text|copy|images?|photos?|videos?)\b/i,
@@ -212,6 +212,13 @@ export function checkSlots({
       return base;
     }
 
+    // Do not silently forgive a partially fabricated extraction. Keep valid
+    // evidence for review, but downgrade the entire slot if any supplied item
+    // is malformed or quotes text that does not exist in the request.
+    const hasInvalidEvidence = item.evidence.some(
+      (entry) => !validEvidenceShape(entry, requestText)
+    );
+
     const evidence = item.evidence
       .filter((entry) =>
         validEvidenceShape(entry, requestText)
@@ -227,7 +234,9 @@ export function checkSlots({
       }));
 
     if (evidence.length === 0) {
-      return base;
+      return hasInvalidEvidence
+        ? { ...base, status: "Unclear" }
+        : base;
     }
 
     const values = [
@@ -241,6 +250,11 @@ export function checkSlots({
     const hasNullEvidence = evidence.some(
       (entry) => entry.value === null
     );
+
+    // A deadline is a single decision slot. Two distinct, independently
+    // supported date values conflict; preserve both quotes but do not confirm.
+    const hasContradictoryValues =
+      slot.id === "deadline" && values.length > 1;
 
     // Check both the extracted value and its supporting quote. Checking only
     // the value lets the model hide a vague phrase by extracting a nearby noun.
@@ -274,7 +288,9 @@ export function checkSlots({
 
     const status =
       item.status === "Confirmed" &&
+      !hasInvalidEvidence &&
       !hasNullEvidence &&
+      !hasContradictoryValues &&
       !vague &&
       !hasCrossClauseEvidence &&
       !slotMismatch &&

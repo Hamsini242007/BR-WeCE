@@ -58,7 +58,7 @@ test("rejects repeated slot IDs rather than creating duplicate result records", 
 
 test("does not confirm fabricated quotes", () => {
   const results = run("My business is ABC Bakery.", [{ slotId: "business_name_type", status: "Confirmed", value: "XYZ Cafe", evidence: [{ value: "XYZ Cafe", quote: "My business is XYZ Cafe" }] }]);
-  assert.equal(find(results, "business_name_type").status, "Missing");
+  assert.equal(find(results, "business_name_type").status, "Unclear");
   assert.equal(find(results, "business_name_type").evidence.length, 0);
 });
 
@@ -140,7 +140,7 @@ test("still rejects evidence with a fabricated quote", () => {
     }]
   );
 
-  assert.equal(find(results, "business_name_type").status, "Missing");
+  assert.equal(find(results, "business_name_type").status, "Unclear");
   assert.equal(find(results, "business_name_type").evidence.length, 0);
 });
 
@@ -402,4 +402,218 @@ test("does not confirm a slot using evidence that spans coordinated clauses", ()
   assert.equal(find(results, "look_and_feel").value, null);
   assert.equal(find(results, "key_features").status, "Unclear");
   assert.equal(find(results, "key_features").value, null);
+});
+
+// Adversarial coverage: exact quotes must still be rejected when assigned to
+// a semantically different decision slot.
+test("rejects genuine quotes assigned to overlapping but incorrect slots", () => {
+  const cases = [
+    {
+      request: "The client wants customers to book appointments online.",
+      correctSlot: "main_call_to_action",
+      wrongSlots: ["business_offers"],
+      value: "book appointments online",
+      quote: "book appointments online",
+    },
+    {
+      request: "The bakery sells cakes and pastries.",
+      correctSlot: "business_offers",
+      wrongSlots: ["main_call_to_action"],
+      value: "sells cakes and pastries",
+      quote: "The bakery sells cakes and pastries.",
+    },
+    {
+      request: "The website should allow visitors to subscribe to our newsletter.",
+      correctSlot: "main_call_to_action",
+      wrongSlots: ["business_offers"],
+      value: "subscribe to our newsletter",
+      quote: "subscribe to our newsletter",
+    },
+    {
+      request: "The client will provide the logo.",
+      correctSlot: "logo_brand_assets",
+      wrongSlots: ["business_offers", "target_audience"],
+      value: "logo",
+      quote: "provide the logo",
+    },
+    {
+      request: "The website is intended for university students.",
+      correctSlot: "target_audience",
+      wrongSlots: ["text_supplier"],
+      value: "university students",
+      quote: "intended for university students",
+    },
+    {
+      request: "The developer will write all website content.",
+      correctSlot: "text_supplier",
+      wrongSlots: ["target_audience", "business_offers"],
+      value: "write all website content",
+      quote: "The developer will write all website content.",
+    },
+  ];
+
+  for (const scenario of cases) {
+    const correct = checkSlots({
+      requestText: scenario.request,
+      slots: [slots.find((slot) => slot.id === scenario.correctSlot)],
+      extractedItems: [{
+        slotId: scenario.correctSlot,
+        status: "Confirmed",
+        value: scenario.value,
+        evidence: [{ value: scenario.value, quote: scenario.quote }],
+      }],
+    })[0];
+
+    for (const wrongSlot of scenario.wrongSlots) {
+      const result = checkSlots({
+        requestText: scenario.request,
+        slots: [slots.find((slot) => slot.id === wrongSlot)],
+        extractedItems: [{
+          slotId: wrongSlot,
+          status: "Confirmed",
+          value: scenario.value,
+          evidence: [{ value: scenario.value, quote: scenario.quote }],
+        }],
+      })[0];
+      assert.notEqual(result.status, "Confirmed", `${wrongSlot}: ${scenario.request}`);
+      assert.equal(result.value, null);
+    }
+
+    assert.equal(correct.status, "Confirmed", `expected valid slot ${scenario.correctSlot}`);
+  }
+});
+
+test("one incorrectly assigned evidence item downgrades the whole slot", () => {
+  const request = "The bakery sells cakes. The website should allow visitors to subscribe to our newsletter.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "business_offers")],
+    extractedItems: [{
+      slotId: "business_offers",
+      status: "Confirmed",
+      value: null,
+      evidence: [
+        { value: "sells cakes", quote: "The bakery sells cakes." },
+        { value: "subscribe to our newsletter", quote: "subscribe to our newsletter" },
+      ],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Unclear");
+  assert.equal(result.value, null);
+  assert.equal(result.evidence.length, 2);
+});
+
+test("a genuine quote with no matching decision-slot meaning is not confirmed", () => {
+  const request = "The client prefers blue.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "business_offers")],
+    extractedItems: [{
+      slotId: "business_offers",
+      status: "Confirmed",
+      value: "blue",
+      evidence: [{ value: "blue", quote: "prefers blue" }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Unclear");
+  assert.equal(result.value, null);
+});
+
+test("very short requests leave every unsupported decision slot Missing", () => {
+  const results = checkSlots({ requestText: "Hi.", extractedItems: [], slots });
+  assert.equal(results.length, slots.length);
+  assert.ok(results.every((result) => result.status === "Missing"));
+  assert.ok(results.every((result) => result.value === null));
+});
+
+test("validator downgrades a Confirmed extraction containing contradictory deadlines", () => {
+  const request = "The website must launch by 1 June. The launch date is actually 15 June.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "deadline")],
+    extractedItems: [{
+      slotId: "deadline",
+      status: "Confirmed",
+      value: "1 June; 15 June",
+      evidence: [
+        { value: "1 June", quote: "launch by 1 June" },
+        { value: "15 June", quote: "launch date is actually 15 June" },
+      ],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Unclear");
+  assert.equal(result.value, null);
+  assert.equal(result.evidence.length, 2);
+});
+
+test("paraphrased extracted evidence cannot be confirmed without an exact value in its quote", () => {
+  const request = "The developer will write all website content.";
+  const quote = "The developer will write all website content.";
+  assert.equal(SLOT_EVIDENCE_PATTERNS.text_supplier.test(quote), true);
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "text_supplier")],
+    extractedItems: [{
+      slotId: "text_supplier",
+      status: "Confirmed",
+      value: "The developer is responsible for writing the complete website copy",
+      evidence: [{
+        value: "The developer is responsible for writing the complete website copy",
+        quote: "The developer will write all website content",
+      }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Unclear");
+  assert.equal(result.value, null);
+  assert.equal(result.evidence[0].value, null);
+});
+
+
+test("one fabricated evidence item downgrades an otherwise genuine extraction", () => {
+  const request = "The bakery sells cakes.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "business_offers")],
+    extractedItems: [{
+      slotId: "business_offers",
+      status: "Confirmed",
+      value: "cakes; shoes",
+      evidence: [
+        { value: "cakes", quote: "The bakery sells cakes." },
+        { value: "shoes", quote: "The bakery sells shoes." },
+      ],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Unclear");
+  assert.equal(result.value, null);
+  // The authentic quote remains available for review; fabricated evidence is discarded.
+  assert.equal(result.evidence.length, 1);
+  assert.equal(result.evidence[0].quote, "The bakery sells cakes.");
+});
+
+test("rejects hallucinated confirmations for all slots on a one-word request", () => {
+  const extractedItems = slots.map((slot) => ({
+    slotId: slot.id,
+    status: "Confirmed",
+    value: "invented requirement",
+    evidence: [{
+      value: "invented requirement",
+      quote: "The website must include a gallery.",
+    }],
+  }));
+
+  const results = checkSlots({
+    requestText: "Hi.",
+    extractedItems,
+    slots,
+  });
+
+  assert.equal(results.length, 47);
+  assert.ok(results.every((result) => result.status === "Unclear"));
+  assert.ok(results.every((result) => result.value === null));
 });
