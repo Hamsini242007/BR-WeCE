@@ -246,7 +246,7 @@ Unconfirmed:
                 </h2>
                 <button
                   type="button"
-                  onClick={() => copyText(questions.join('\n'))}
+                  onClick={() => copyText(brief)}
                   className="rounded-xl bg-slate-900 px-4 py-0.5 italic font-normal text-white hover:bg-slate-800"
                   >
                   Copy
