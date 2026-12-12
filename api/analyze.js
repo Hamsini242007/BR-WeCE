@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { buildExtractionPrompt } from "../src/utils/extractionPrompt.js";
 import { checkSlots } from "../src/utils/slotChecker.js";
 import { findVagueWords } from "../src/utils/vagueWordMatcher.js";
+import { extractRuleBasedItems } from "../src/utils/ruleBasedExtractor.js";
 
 const MAX_REQUEST_CHARS = 20000;
 const slotsUrl = new URL("../src/data/decisionSlots.json", import.meta.url);
@@ -54,7 +55,17 @@ export function makeSchema(slots) {
     additionalProperties: false,
   };
 }
+function runRuleBasedFallback(requestText, slots) {
+  const items = extractRuleBasedItems(requestText, slots);
 
+  const results = checkSlots({
+    requestText,
+    extractedItems: items,
+    slots,
+  });
+
+  return { items, results };
+}
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -79,21 +90,17 @@ export default async function handler(req, res) {
   const apiKey = process.env.ADAPTION_API_KEY;
 
   if (!apiKey) {
-    const results = checkSlots({
-      requestText,
-      extractedItems: [],
-      slots,
-    });
+  const { items, results } = runRuleBasedFallback(requestText, slots);
 
-    return res.status(200).json({
-      mode: "fallback",
-      items: [],
-      results,
-      vagueMatches,
-      warning:
-        "AI extraction is not configured; all decision slots require review.",
-    });
-  }
+  return res.status(200).json({
+    mode: "fallback",
+    items,
+    results,
+    vagueMatches,
+    warning:
+      "AI extraction is not configured. We've used rule-based extraction instead, so some details may be missed. Try again when AI extraction is available for better results.",
+  });
+}
 
   try {
     const response = await fetch(
@@ -162,19 +169,16 @@ export default async function handler(req, res) {
     });
   } catch {
     // Fail closed. Never persist the request or return unvalidated model output.
-    const results = checkSlots({
-      requestText,
-      extractedItems: [],
-      slots,
-    });
+    // Fail closed. Never persist the request or return unvalidated model output.
+const { items, results } = runRuleBasedFallback(requestText, slots);
 
-    return res.status(200).json({
-      mode: "fallback",
-      items: [],
-      results,
-      vagueMatches,
-      warning:
-        "AI extraction failed; no AI claims were accepted. Please review the Missing slots.",
-    });
+return res.status(200).json({
+  mode: "fallback",
+  items,
+  results,
+  vagueMatches,
+  warning:
+    "AI extraction failed, so we've used rule-based extraction instead. Some details may be missed. Try again to get better results.",
+});
   }
 }
