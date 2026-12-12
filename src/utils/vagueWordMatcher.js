@@ -1,14 +1,66 @@
-
+// Fixed, rule-based lexicon. Keep these terms explicit and test every addition.
 export const VAGUE_TERMS = [
   "modern",
   "simple",
   "ASAP",
   "quickly",
+  "quick",
+  "fast",
+  "soon",
+  "later",
+  "easy",
+  "easy to use",
+  "easy-to-use",
+  "user-friendly",
+  "user friendly",
+  "intuitive",
+  "clean",
+  "minimal",
+  "minimalist",
+  "sleek",
+  "stylish",
+  "beautiful",
+  "attractive",
+  "stunning",
+  "engaging",
+  "appealing",
+  "professional",
+  "high-quality",
+  "high quality",
+  "great",
+  "best",
+  "seamless",
+  "smooth",
+  "robust",
+  "scalable",
+  "flexible",
+  "efficient",
+  "affordable",
+  "reasonable",
+  "cheap",
+  "expensive",
+  "secure",
+  "reliable",
+  "optimized",
+  "optimised",
+  "as needed",
+  "eventually",
+  "shortly",
+  "as soon as possible",
+  "state of the art",
+  "cutting-edge",
+  "to be decided",
+  "tbd",
 ];
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const alternatives = [...new Set(VAGUE_TERMS)]
+  .sort((a, b) => b.length - a.length)
+  .map(escapeRegex)
+  .join("|");
 const vaguePattern = new RegExp(
-  `\\b(${VAGUE_TERMS.join("|")})\\b`,
-  "gi"
+  `(?<![\\p{L}\\p{N}])(?:${alternatives})(?![\\p{L}\\p{N}])`,
+  "giu"
 );
 
 export function findVagueWords(requestText) {
@@ -17,10 +69,8 @@ export function findVagueWords(requestText) {
   }
 
   const matches = [];
-  let match;
-
-  // Create a fresh regex so repeated calls start from the beginning.
   const pattern = new RegExp(vaguePattern.source, vaguePattern.flags);
+  let match;
 
   while ((match = pattern.exec(requestText)) !== null) {
     matches.push({

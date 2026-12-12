@@ -86,6 +86,63 @@ function validEvidenceShape(evidence, requestText) {
   );
 }
 
+// Split coordinated requirements when a conjunction introduces a new action.
+// This prevents wording such as "modern website and include a gallery" from
+// making the independent gallery requirement inherit the design qualifier.
+function splitRequirementClauses(sentence) {
+  return sentence
+    .split(
+      /\s+(?:and|but|then)\s+(?=(?:add|allow|build|create|display|enable|feature|have|include|integrate|make|offer|provide|show|support|use|accept|sell|implement|ensure)\b)/iu
+    )
+    .map((clause) => clause.trim())
+    .filter(Boolean);
+}
+
+// Return only the requirement clause(s) containing this exact quote. A vague
+// phrase in a separate coordinated requirement must not contaminate this one.
+function sourceClausesForQuote(requestText, quote) {
+  const sentences = requestText.split(/(?<=[.!?;])\s+|\r?\n+/u);
+  const matching = [];
+  let searchFrom = 0;
+
+  while (searchFrom < requestText.length) {
+    const quoteStart = requestText.indexOf(quote, searchFrom);
+    if (quoteStart === -1) break;
+
+    let offset = 0;
+    for (const sentence of sentences) {
+      const sentenceStart = requestText.indexOf(sentence, offset);
+      if (sentenceStart === -1) continue;
+      const sentenceEnd = sentenceStart + sentence.length;
+
+      if (quoteStart < sentenceEnd && quoteStart + quote.length > sentenceStart) {
+        const localClauses = splitRequirementClauses(sentence);
+        let clauseOffset = sentenceStart;
+
+        for (const clause of localClauses) {
+          const clauseStart = requestText.indexOf(clause, clauseOffset);
+          if (clauseStart === -1) continue;
+          const clauseEnd = clauseStart + clause.length;
+
+          if (quoteStart < clauseEnd && quoteStart + quote.length > clauseStart) {
+            matching.push(clause);
+          }
+          clauseOffset = clauseEnd;
+        }
+      }
+
+      offset = sentenceEnd;
+      while (offset < requestText.length && /[.!?;\r\n\s]/u.test(requestText[offset])) {
+        offset += 1;
+      }
+    }
+
+    searchFrom = quoteStart + Math.max(quote.length, 1);
+  }
+
+  return [...new Set(matching)];
+}
+
 export function checkSlots({
   requestText,
   extractedItems,
@@ -185,11 +242,28 @@ export function checkSlots({
       (entry) => entry.value === null
     );
 
-    const vague = evidence.some(
-      (entry) =>
-        typeof entry.value === "string" &&
-        findVagueWords(entry.value).length > 0
+    // Check both the extracted value and its supporting quote. Checking only
+    // the value lets the model hide a vague phrase by extracting a nearby noun.
+    const sourceClausesByEvidence = evidence.map((entry) =>
+      sourceClausesForQuote(requestText, entry.quote)
     );
+
+    const hasCrossClauseEvidence = sourceClausesByEvidence.some(
+      (sourceClauses) => sourceClauses.length > 1
+    );
+
+    const vague = evidence.some((entry, index) => {
+      const sourceClauses = sourceClausesByEvidence[index];
+
+      return (
+        findVagueWords(entry.quote).length > 0 ||
+        (typeof entry.value === "string" &&
+          findVagueWords(entry.value).length > 0) ||
+        sourceClauses.some(
+          (clause) => findVagueWords(clause).length > 0
+        )
+      );
+    });
 
     const pattern = SLOT_EVIDENCE_PATTERNS[slot.id];
 
@@ -202,6 +276,7 @@ export function checkSlots({
       item.status === "Confirmed" &&
       !hasNullEvidence &&
       !vague &&
+      !hasCrossClauseEvidence &&
       !slotMismatch &&
       values.length > 0
         ? "Confirmed"

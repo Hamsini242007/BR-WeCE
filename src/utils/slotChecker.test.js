@@ -174,3 +174,232 @@ test("does not confirm a page-count quote when assigned to any other slot", () =
     }
   }
 });
+
+
+test("does not confirm a vague description hidden by a narrower extracted value", () => {
+  const request = "The website should have a modern design.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "look_and_feel")],
+    extractedItems: [{
+      slotId: "look_and_feel",
+      status: "Confirmed",
+      value: "design",
+      evidence: [{ value: "design", quote: "a modern design" }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Unclear");
+  assert.equal(result.value, null);
+});
+
+test("does not let a vague usability requirement downgrade a coordinated gallery requirement", () => {
+  const request = "The site must be easy to use and include a gallery.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "key_features")],
+    extractedItems: [{
+      slotId: "key_features",
+      status: "Confirmed",
+      value: "gallery",
+      evidence: [{ value: "gallery", quote: "include a gallery" }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Confirmed");
+  assert.equal(result.value, "gallery");
+});
+
+
+test("does not inherit vague wording from a separate coordinated requirement", () => {
+  const request = "Build a modern website and include a gallery.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "key_features")],
+    extractedItems: [{
+      slotId: "key_features",
+      status: "Confirmed",
+      value: "gallery",
+      evidence: [{ value: "gallery", quote: "include a gallery" }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Confirmed");
+  assert.equal(result.value, "gallery");
+});
+
+test("does not let a vague requirement downgrade a separate concrete sentence", () => {
+  const request = "Build a modern website. Include a gallery.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "key_features")],
+    extractedItems: [{
+      slotId: "key_features",
+      status: "Confirmed",
+      value: "gallery",
+      evidence: [{ value: "gallery", quote: "Include a gallery" }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Confirmed");
+  assert.equal(result.value, "gallery");
+});
+
+test("does not inherit multiple vague design terms into a coordinated gallery requirement", () => {
+  const request = "Build a modern, stylish website and include a gallery.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "key_features")],
+    extractedItems: [{
+      slotId: "key_features",
+      status: "Confirmed",
+      value: "gallery",
+      evidence: [{ value: "gallery", quote: "include a gallery" }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Confirmed");
+  assert.equal(result.value, "gallery");
+});
+
+test("confirms a concrete requirement when its source sentence has no vague terms", () => {
+  const request = "The website must include a searchable product catalogue.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "key_features")],
+    extractedItems: [{
+      slotId: "key_features",
+      status: "Confirmed",
+      value: "searchable product catalogue",
+      evidence: [{
+        value: "searchable product catalogue",
+        quote: "include a searchable product catalogue",
+      }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Confirmed");
+  assert.equal(result.value, "searchable product catalogue");
+});
+
+
+test("separates vague design and concrete gallery requirements in one sentence", () => {
+  const request = "Build a modern website and include a gallery.";
+  const results = checkSlots({
+    requestText: request,
+    slots: [
+      slots.find((slot) => slot.id === "look_and_feel"),
+      slots.find((slot) => slot.id === "key_features"),
+    ],
+    extractedItems: [
+      {
+        slotId: "look_and_feel",
+        status: "Confirmed",
+        value: "modern",
+        evidence: [{ value: "modern", quote: "modern website" }],
+      },
+      {
+        slotId: "key_features",
+        status: "Confirmed",
+        value: "gallery",
+        evidence: [{ value: "gallery", quote: "include a gallery" }],
+      },
+    ],
+  });
+
+  assert.equal(find(results, "look_and_feel").status, "Unclear");
+  assert.equal(find(results, "look_and_feel").value, null);
+  assert.equal(find(results, "key_features").status, "Confirmed");
+  assert.equal(find(results, "key_features").value, "gallery");
+});
+
+test("keeps the same independent results when requirements are separate sentences", () => {
+  const request = "Build a modern website. Include a gallery.";
+  const results = checkSlots({
+    requestText: request,
+    slots: [
+      slots.find((slot) => slot.id === "look_and_feel"),
+      slots.find((slot) => slot.id === "key_features"),
+    ],
+    extractedItems: [
+      {
+        slotId: "look_and_feel",
+        status: "Confirmed",
+        value: "modern",
+        evidence: [{ value: "modern", quote: "modern website" }],
+      },
+      {
+        slotId: "key_features",
+        status: "Confirmed",
+        value: "gallery",
+        evidence: [{ value: "gallery", quote: "Include a gallery" }],
+      },
+    ],
+  });
+
+  assert.equal(find(results, "look_and_feel").status, "Unclear");
+  assert.equal(find(results, "key_features").status, "Confirmed");
+  assert.equal(find(results, "key_features").value, "gallery");
+});
+
+
+test("marks both requirements unclear when each associated clause is vague", () => {
+  const request = "Build a modern website and include a modern gallery.";
+  const results = checkSlots({
+    requestText: request,
+    slots: [
+      slots.find((slot) => slot.id === "look_and_feel"),
+      slots.find((slot) => slot.id === "key_features"),
+    ],
+    extractedItems: [
+      {
+        slotId: "look_and_feel",
+        status: "Confirmed",
+        value: "modern",
+        evidence: [{ value: "modern", quote: "modern website" }],
+      },
+      {
+        slotId: "key_features",
+        status: "Confirmed",
+        value: "gallery",
+        evidence: [{ value: "gallery", quote: "modern gallery" }],
+      },
+    ],
+  });
+
+  assert.equal(find(results, "look_and_feel").status, "Unclear");
+  assert.equal(find(results, "look_and_feel").value, null);
+  assert.equal(find(results, "key_features").status, "Unclear");
+  assert.equal(find(results, "key_features").value, null);
+});
+
+test("does not confirm a slot using evidence that spans coordinated clauses", () => {
+  const request = "Build a modern website and include a gallery.";
+  const spanningQuote = "modern website and include a gallery";
+  const results = checkSlots({
+    requestText: request,
+    slots: [
+      slots.find((slot) => slot.id === "look_and_feel"),
+      slots.find((slot) => slot.id === "key_features"),
+    ],
+    extractedItems: [
+      {
+        slotId: "look_and_feel",
+        status: "Confirmed",
+        value: "modern",
+        evidence: [{ value: "modern", quote: spanningQuote }],
+      },
+      {
+        slotId: "key_features",
+        status: "Confirmed",
+        value: "gallery",
+        evidence: [{ value: "gallery", quote: spanningQuote }],
+      },
+    ],
+  });
+
+  assert.equal(find(results, "look_and_feel").status, "Unclear");
+  assert.equal(find(results, "look_and_feel").value, null);
+  assert.equal(find(results, "key_features").status, "Unclear");
+  assert.equal(find(results, "key_features").value, null);
+});
