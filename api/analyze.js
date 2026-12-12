@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { buildExtractionPrompt } from "../src/utils/extractionPrompt.js";
 import { checkSlots } from "../src/utils/slotChecker.js";
+import { findVagueWords } from "../src/utils/vagueWordMatcher.js";
 
 const MAX_REQUEST_CHARS = 20000;
 const slotsUrl = new URL("../src/data/decisionSlots.json", import.meta.url);
@@ -51,10 +52,11 @@ export default async function handler(req, res) {
   if (requestText.length > MAX_REQUEST_CHARS) return res.status(413).json({ error: `Request exceeds ${MAX_REQUEST_CHARS} characters` });
 
   const slots = await loadSlots();
+  const vagueMatches = findVagueWords(requestText);
   const apiKey = process.env.ADAPTION_API_KEY;
   if (!apiKey) {
     const results = checkSlots({ requestText, extractedItems: [], slots });
-    return res.status(200).json({ mode: "fallback", items: [], results, warning: "AI extraction is not configured; all decision slots require review." });
+    return res.status(200).json({ mode: "fallback", items: [], results, vagueMatches, warning: "AI extraction is not configured; all decision slots require review." });
   }
 
   try {
@@ -80,10 +82,10 @@ export default async function handler(req, res) {
     const parsed = JSON.parse(content);
     if (!parsed || !Array.isArray(parsed.items)) throw new Error("Model response has an invalid items array");
     const results = checkSlots({ requestText, extractedItems: parsed.items, slots });
-    return res.status(200).json({ mode: "ai", items: parsed.items, results });
+    return res.status(200).json({ mode: "ai", items: parsed.items, results, vagueMatches });
   } catch {
     // Fail closed: never persist the request or return unvalidated model output.
     const results = checkSlots({ requestText, extractedItems: [], slots });
-    return res.status(200).json({ mode: "fallback", items: [], results, warning: "AI extraction failed; no AI claims were accepted. Please review the Missing slots." });
+    return res.status(200).json({ mode: "fallback", items: [], results, vagueMatches, warning: "AI extraction failed; no AI claims were accepted. Please review the Missing slots." });
   }
 }
