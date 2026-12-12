@@ -61,7 +61,7 @@ $schema = @{
                     slotId = @{
                         type = "string"
                         enum = @(
-                            "business_name_type",
+                            "business_name",
                             "business_offers",
                             "target_audience",
                             "location_market",

@@ -63,3 +63,34 @@ test("returns no matches when the request has no vague terms", () => {
     []
   );
 });
+
+
+test("detects common subjective and non-specific project wording", () => {
+  const result = findVagueWords(
+    `Make it user-friendly, intuitive, clean, professional, seamless,
+     affordable, scalable, and ready soon.`
+  );
+
+  assert.deepEqual(
+    result.map((item) => item.term),
+    ["user-friendly", "intuitive", "clean", "professional", "seamless", "affordable", "scalable", "soon"]
+  );
+});
+
+test("detects phrase variants and punctuation without matching larger words", () => {
+  const result = findVagueWords(
+    "Make it easy to use; deliver as soon as possible. Avoid fastfood and modernization."
+  );
+
+  assert.deepEqual(
+    result.map((item) => item.term),
+    ["easy to use", "as soon as possible"]
+  );
+});
+
+test("does not flag concrete requirements merely because they are specific", () => {
+  assert.deepEqual(
+    findVagueWords("Build 5 pages, support mobile screens, and use HTTPS."),
+    []
+  );
+});

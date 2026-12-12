@@ -23,9 +23,11 @@ DECISION RULES
 - Unclear: the topic is mentioned but is ambiguous, incomplete, subjective, or contradictory.
 - Do not return Missing. The application derives Missing slots from the complete decision-slot list.
 - Never infer or fill gaps from common practice.
+- Business name means the brand or business name only. Do not combine its type or location into that value.
+- What the business offers may include an explicitly stated business description or type (for example, “a vegetarian cafe” or “a home decor business”), as well as explicitly named products or services.
 
 EVIDENCE RULES
-- Each evidence quote must be an exact, continuous substring of the original request.
+- Each evidence quote must be the shortest exact, continuous substring that clearly supports its value.
 - Never paraphrase, correct, shorten, or invent a quote.
 - Every non-null evidence value must be an exact, continuous substring of its own quote.
 - Each evidence value must represent ONE phrase or value only.
@@ -33,7 +35,7 @@ EVIDENCE RULES
 - If a slot has multiple values or descriptions appearing in different parts of the request, create separate evidence objects, each with its own exact quote and value.
 - Multiple distinct values for one slot are NOT automatically contradictory. First decide whether the slot can legitimately contain several values. For collection-style slots (for example features, page names, audiences, services, integrations, goals, languages, or reference websites), combine all explicitly stated compatible values into that one slot and mark it Confirmed when each value is clear. Keep each value in its own evidence object; the application combines the verified values.
 - For single-value slots (for example a page count, budget, deadline, or number of revision rounds), mark the slot Unclear only when the statements genuinely conflict for the same scope or condition. Different values that describe separate milestones, phases, options, or conditions are not automatically conflicts.
-- If a phrase is subjective or vague, preserve its exact wording as evidence. The application will decide its status using the fixed vague-word rules.
+- If a phrase is subjective or vague, preserve its exact wording as evidence. The application checks both the extracted value and its supporting quote against a fixed vague-word lexicon; do not relabel vague wording as specific.
 - Use null when no safe specific value can be extracted.
 - Put ALL evidence belonging to one decision slot inside that slot's evidence array.
 - If statements conflict, preserve each conflicting statement as separate evidence. Do not choose a winner.
