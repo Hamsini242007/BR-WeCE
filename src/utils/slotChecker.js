@@ -70,11 +70,18 @@ function quoteExists(requestText, quote) {
 }
 
 function valueInQuote(value, quote) {
-  return (
-    typeof value === "string" &&
-    value.trim().length > 0 &&
-    normalize(quote).includes(normalize(value))
-  );
+  if (typeof value !== "string" || value.trim().length === 0) {
+    return false;
+  }
+
+  const normalizedValue = normalize(value);
+  const normalizedQuote = normalize(quote);
+
+  if (!normalizedValue) {
+    return false;
+  }
+
+  return ` ${normalizedQuote} `.includes(` ${normalizedValue} `);
 }
 
 function validEvidenceShape(evidence, requestText) {

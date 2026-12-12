@@ -617,3 +617,42 @@ test("rejects hallucinated confirmations for all slots on a one-word request", (
   assert.ok(results.every((result) => result.status === "Unclear"));
   assert.ok(results.every((result) => result.value === null));
 });
+test("rejects a number that only appears as part of a larger number", () => {
+  const request = "The website must have 100 pages.";
+
+  const result = run(request, [{
+    slotId: "number_of_pages",
+    status: "Confirmed",
+    value: "10",
+    evidence: [{
+      value: "10",
+      quote: "100 pages",
+    }],
+  }]);
+
+  const slot = find(result, "number_of_pages");
+
+  assert.equal(slot.status, "Unclear");
+  assert.equal(slot.value, null);
+  assert.equal(slot.evidence.length, 1);
+  assert.equal(slot.evidence[0].value, null);
+});
+
+test("accepts a number that appears as a complete token in its quote", () => {
+  const request = "The website must have 10 pages.";
+
+  const result = run(request, [{
+    slotId: "number_of_pages",
+    status: "Confirmed",
+    value: "10",
+    evidence: [{
+      value: "10",
+      quote: "10 pages",
+    }],
+  }]);
+
+  const slot = find(result, "number_of_pages");
+
+  assert.equal(slot.status, "Confirmed");
+  assert.equal(slot.value, "10");
+});
