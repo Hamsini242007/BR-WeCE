@@ -1,1 +1,20 @@
 @import "tailwindcss";
+
+:root {
+  --serif: "Literata", ui-serif, Georgia, serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+h1, h2 {
+  font-family: var(--serif);
+}
