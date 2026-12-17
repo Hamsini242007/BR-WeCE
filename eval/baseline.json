@@ -1,0 +1,34 @@
+{
+  "wronglyConfirmed": [
+    "negation-copywriting:copywriting",
+    "negation-payments:online_selling_payments"
+  ],
+  "wronglyMissed": [
+    "cafe-vague-sentence-unspaced:business_name",
+    "cafe-vague-sentence-unspaced:location_market",
+    "cafe-vague-sentence-unspaced:platform_tech_stack",
+    "cafe-vague-sentence-unspaced:deadline",
+    "cafe-vague-sentence-unspaced:budget",
+    "vague-same-sentence:business_name",
+    "vague-same-sentence:location_market",
+    "showroom-short:business_name",
+    "showroom-short:business_offers",
+    "showroom-short:budget",
+    "showroom-short:deadline",
+    "showroom-long:business_name",
+    "showroom-long:business_offers",
+    "showroom-long:primary_goal",
+    "showroom-long:budget",
+    "showroom-long:deadline",
+    "showroom-long:main_contact",
+    "colour-short-quote:colour_palette",
+    "menu-fields:key_features",
+    "dotted-abbreviation:location_market",
+    "unspaced-budget-deadline:budget",
+    "unspaced-budget-deadline:deadline"
+  ],
+  "otherMismatch": [
+    "unmentioned-empty-quote:seo",
+    "unmentioned-empty-quote:hosting"
+  ]
+}
