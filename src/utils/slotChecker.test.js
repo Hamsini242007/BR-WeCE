@@ -890,3 +890,29 @@ test("does not mistake a location or generic title-case phrase for a standalone 
     assert.notEqual(result.status, "Confirmed", requestText);
   }
 });
+
+const spacingSlots = [
+  { id: "budget", category: "c", label: "Budget", question: "q" },
+  { id: "platform_tech_stack", category: "c", label: "Platform", question: "q" },
+];
+
+const spacingStatus = (requestText, slotId, value, quote) =>
+  checkSlots({
+    requestText,
+    slots: spacingSlots,
+    extractedItems: [{ slotId, status: "Confirmed", value, evidence: [{ value, quote }] }],
+  }).find((result) => result.slotId === slotId).status;
+
+test("a vague sentence does not spread when the space after a period is missing", () => {
+  for (const text of [
+    "Make it beautiful.The budget is ₹15,000.",
+    "The budget is ₹15,000.Make it beautiful.",
+  ]) {
+    assert.equal(spacingStatus(text, "budget", "₹15,000", "The budget is ₹15,000"), "Confirmed");
+  }
+});
+
+test("dotted technology names are not split into sentences", () => {
+  const quote = "Use ASP.NET for the backend platform.";
+  assert.equal(spacingStatus(quote, "platform_tech_stack", "ASP.NET", quote), "Confirmed");
+});

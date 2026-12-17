@@ -128,7 +128,12 @@ function splitRequirementClauses(sentence) {
 // Return only the requirement clause(s) containing this exact quote. A vague
 // phrase in a separate coordinated requirement must not contaminate this one.
 function sourceClausesForQuote(requestText, quote) {
-  const sentences = requestText.split(/(?<=[.!?;])\s+|\r?\n+/u);
+  // The second alternative handles a missing space ("Manipal.Make it"). It needs
+  // two characters before the punctuation and a normal capitalised word after it,
+  // so names such as "ASP.NET" and "U.S.A" stay whole.
+  const sentences = requestText.split(
+    /(?<=[.!?;])\s+|(?<=[\p{L}\p{N})\]"'”’]{2}[.!?;])(?=\p{Lu}(?:\p{Ll}|\s|['’]))|\r?\n+/u
+  );
   const matching = [];
   let searchFrom = 0;
 
