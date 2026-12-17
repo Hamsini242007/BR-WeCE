@@ -133,6 +133,7 @@ export default async function handler(req, res) {
           },
           reasoning_effort: "none",
           max_completion_tokens: 6000,
+          temperature: 0,
           store: false,
         }),
       }

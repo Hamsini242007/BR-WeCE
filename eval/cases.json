@@ -799,5 +799,26 @@
       "budget": "Confirmed",
       "deadline": "Confirmed"
     }
+  },
+  {
+    "id": "name-long-quote",
+    "requestText": "Build a website for GreenLeaf Cafe, a vegetarian cafe.",
+    "modelItems": [{ "slotId": "business_name", "status": "Confirmed", "value": "GreenLeaf Cafe",
+      "evidence": [{ "value": "GreenLeaf Cafe", "quote": "Build a website for GreenLeaf Cafe, a vegetarian cafe." }] }],
+    "expected": { "business_name": "Confirmed" }
+  },
+  {
+    "id": "colour-short-quote",
+    "requestText": "Use green and white as the primary colours",
+    "modelItems": [{ "slotId": "colour_palette", "status": "Confirmed", "value": "green and white",
+      "evidence": [{ "value": "green and white", "quote": "Use green and white as the primary colours." }] }],
+    "expected": { "colour_palette": "Confirmed" }
+  },
+  {
+    "id": "colour-false-positive-tea",
+    "requestText": "We sell green and white tea online.",
+    "modelItems": [{"slotId": "colour_palette","status": "Confirmed","value":"green and white",
+        "evidence": [{"value": "green and white", "quote": "green and white"}]}],
+        "expected": {"colour_palette": "Unclear"}
   }
 ]

@@ -1,6 +1,8 @@
 
 import { findVagueWords } from "./vagueWordMatcher.js";
 
+const SENTENCE_CONTEXT_SLOTS = new Set(["colour_palette"]);
+
 export const SLOT_EVIDENCE_PATTERNS = {
   business_name: /\b(?:my|our|the)\s+(?:business|company|brand|shop|store|restaurant|agency|studio|bakery|clinic|salon|firm)\s+(?:name\s+is|is|called|named)\b|\b(?:business|company|brand)\s+name\s+(?:is|:)|\b(?:called|named|known as)\b/i,
   business_offers: /\b(?:(?:my|our|the)\s+)?(?:business|company|brand|bakery|shop|store|restaurant|agency|studio|clinic|salon|firm)\s+(?:offer(?:s|ing)?|sell(?:s|ing)?)\s+(?:\w+\s+){0,3}\w+\b|\b(?:we|I)\s+(?:offer|sell)\s+(?:\w+\s+){0,3}\w+\b|\bprovid(?:e|es|ing)\s+(?:\w+\s+){0,3}(?:products?|services?)\b|\bspeciali[sz]e[sd]?\b|\b(?:a|an)\s+(?:[\w-]+\s+){0,3}(?:business|cafe|caf\u00e9|restaurant|shop|store|agency|studio|bakery|clinic|salon|gym)\b/i,
@@ -85,8 +87,17 @@ const STANDALONE_BRAND_NAME = /^(?:[A-Z][a-z]+[A-Z][A-Za-z0-9]*|[A-Z]{2,})(?:\s+
 function matchesSlotEvidence(slot, entry, requestText) {
   const pattern = SLOT_EVIDENCE_PATTERNS[slot.id];
   if (!pattern) return false;
-  if (slot.id !== "business_name") return pattern.test(entry.quote);
 
+  if (slot.id !== "business_name") {
+    if (pattern.test(entry.quote)) return true;
+
+    if (SENTENCE_CONTEXT_SLOTS.has(slot.id)) {
+      const sentences = sentencesForQuote(requestText, entry.quote);
+      return sentences.some((sentence) => pattern.test(sentence));
+    }
+
+    return false;
+  }
   const contextualMatch = pattern.test(entry.quote);
   const quoteStart = requestText.indexOf(entry.quote);
   const quoteEnd = quoteStart + entry.quote.length;
@@ -100,8 +111,12 @@ function matchesSlotEvidence(slot, entry, requestText) {
     entry.quote.trim() === entry.value.trim() &&
     STANDALONE_BRAND_NAME.test(entry.value.trim()) &&
     hasBusinessContext;
+  const name = typeof entry.value === "string" ? entry.value.trim() : "";
+  const introducedInQuote =
+    STANDALONE_BRAND_NAME.test(name) &&
+    (entry.quote.includes(`for ${name}, a `) || entry.quote.includes(`for ${name}, an `));
 
-  return contextualMatch || standaloneBrandMatch;
+  return contextualMatch || standaloneBrandMatch || introducedInQuote;
 }
 
 function validEvidenceShape(evidence, requestText) {
@@ -123,6 +138,38 @@ function splitRequirementClauses(sentence) {
     )
     .map((clause) => clause.trim())
     .filter(Boolean);
+}
+function sentencesForQuote(requestText, quote) {
+  const sentences = requestText.split(
+    /(?<=[.!?;])\s+|(?<=[\p{L}\p{N})\]"'”’]{2}[.!?;])(?=\p{Lu}(?:\p{Ll}|\s|['’]))|\r?\n+/u
+  );
+  const matching = [];
+  let searchFrom = 0;
+
+  while (searchFrom < requestText.length) {
+    const quoteStart = requestText.indexOf(quote, searchFrom);
+    if (quoteStart === -1) break;
+
+    let offset = 0;
+    for (const sentence of sentences) {
+      const sentenceStart = requestText.indexOf(sentence, offset);
+      if (sentenceStart === -1) continue;
+      const sentenceEnd = sentenceStart + sentence.length;
+
+      if (quoteStart < sentenceEnd && quoteStart + quote.length > sentenceStart) {
+        matching.push(sentence);
+      }
+
+      offset = sentenceEnd;
+      while (offset < requestText.length && /[.!?;\r\n\s]/u.test(requestText[offset])) {
+        offset += 1;
+      }
+    }
+
+    searchFrom = quoteStart + Math.max(quote.length, 1);
+  }
+
+  return [...new Set(matching)];
 }
 
 // Return only the requirement clause(s) containing this exact quote. A vague
