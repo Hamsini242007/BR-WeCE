@@ -55,6 +55,7 @@ export function makeSchema(slots) {
     additionalProperties: false,
   };
 }
+
 function runRuleBasedFallback(requestText, slots) {
   const items = extractRuleBasedItems(requestText, slots);
 
@@ -66,6 +67,7 @@ function runRuleBasedFallback(requestText, slots) {
 
   return { items, results };
 }
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
@@ -90,17 +92,19 @@ export default async function handler(req, res) {
   const apiKey = process.env.ADAPTION_API_KEY;
 
   if (!apiKey) {
-  const { items, results } = runRuleBasedFallback(requestText, slots);
+    const { items, results } = runRuleBasedFallback(requestText, slots);
 
-  return res.status(200).json({
-    mode: "fallback",
-    items,
-    results,
-    vagueMatches,
-    warning:
-      "AI extraction is not configured. We've used rule-based extraction instead, so some details may be missed. Try again when AI extraction is available for better results.",
-  });
-}
+    return res.status(200).json({
+      mode: "fallback",
+      items,
+      results,
+      vagueMatches,
+      warning: "AI extraction is not configured. Rule-based extraction was used.",
+      diagnostic: "ADAPTION_API_KEY is missing from the server environment.",
+    });
+  }
+
+  let diagnostic = "Unknown AI extraction error";
 
   try {
     const response = await fetch(
@@ -139,20 +143,52 @@ export default async function handler(req, res) {
     );
 
     if (!response.ok) {
-      throw new Error("Adaption API request failed");
+      const errorText = await response.text();
+      let providerError = {};
+
+      try {
+        providerError = JSON.parse(errorText);
+      } catch {
+        // Ignore non-JSON error bodies.
+      }
+
+      const errorDetails = providerError.error || {};
+
+      const safeMessage =
+        typeof errorDetails.message === "string"
+          ? errorDetails.message.slice(0, 200)
+          : "No provider error message supplied.";
+
+      const safeCode =
+        typeof errorDetails.code === "string"
+          ? errorDetails.code
+          : "No error code supplied.";
+
+      diagnostic = `HTTP ${response.status}: ${safeMessage} (code: ${safeCode})`;
+
+      throw new Error(diagnostic);
     }
 
     const payload = await response.json();
     const content = payload.choices?.[0]?.message?.content;
 
     if (typeof content !== "string") {
-      throw new Error("Missing message content");
+      diagnostic = "API response did not contain message content.";
+      throw new Error(diagnostic);
     }
 
-    const parsed = JSON.parse(content);
+    let parsed;
+
+    try {
+      parsed = JSON.parse(content);
+    } catch {
+      diagnostic = "API returned content that was not valid JSON.";
+      throw new Error(diagnostic);
+    }
 
     if (!parsed || !Array.isArray(parsed.items)) {
-      throw new Error("Invalid items array");
+      diagnostic = "API returned an invalid items array.";
+      throw new Error(diagnostic);
     }
 
     const results = checkSlots({
@@ -167,18 +203,25 @@ export default async function handler(req, res) {
       results,
       vagueMatches,
     });
-  } catch {
-    // Fail closed. Never persist the request or return unvalidated model output.
-    // Fail closed. Never persist the request or return unvalidated model output.
-const { items, results } = runRuleBasedFallback(requestText, slots);
+  } catch (error) {
+    // Do not log or return the pasted request, API key, or raw provider response.
+    if (diagnostic === "Unknown AI extraction error") {
+      diagnostic =
+        error instanceof Error
+          ? error.message.slice(0, 200)
+          : "Unexpected AI extraction error.";
+    }
 
-return res.status(200).json({
-  mode: "fallback",
-  items,
-  results,
-  vagueMatches,
-  warning:
-    "AI extraction failed, so we've used rule-based extraction instead. Some details may be missed. Try again to get better results.",
-});
+    const { items, results } = runRuleBasedFallback(requestText, slots);
+
+    return res.status(200).json({
+      mode: "fallback",
+      items,
+      results,
+      vagueMatches,
+      warning:
+        "AI extraction failed, so rule-based extraction was used.",
+      diagnostic,
+    });
   }
 }
