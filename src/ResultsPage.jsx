@@ -244,6 +244,7 @@ export default function ResultsPage({ request, onBack }) {
   const [brief, setBrief] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [removedSlotIds, setRemovedSlotIds] = useState([])
 
   useEffect(() => {
     let cancelled = false
@@ -300,7 +301,12 @@ export default function ResultsPage({ request, onBack }) {
   }
 
   const results = analysis?.results || []
-  const questions = results
+
+  const visibleResults = results.filter(
+    (item) => !removedSlotIds.includes(item.slotId)
+  )
+
+  const questions = visibleResults
     .filter((item) => item.status !== 'Confirmed')
     .map((item) => item.question)
 
@@ -462,15 +468,15 @@ export default function ResultsPage({ request, onBack }) {
                   Checklist
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  {results.filter((item) => item.status === 'Confirmed').length}
+                  {visibleResults.filter((item) => item.status === 'Confirmed').length}
                   {' '}confirmed · {' '}
-                  {results.filter((item) => item.status !== 'Confirmed').length}
+                  {visibleResults.filter((item) => item.status !== 'Confirmed').length}
                   {' '}to be confirmed
                 </p>
 
                 <div className="mt-4 space-y-5">
                   {Object.entries(
-                    results.reduce((groups, item) => {
+                    visibleResults.reduce((groups, item) => {
                       if (!groups[item.category]) groups[item.category] = []
                       groups[item.category].push(item)
                       return groups
@@ -494,18 +500,50 @@ export default function ResultsPage({ request, onBack }) {
                                 <span className="font-medium text-slate-800">
                                   {item.label}
                                 </span>
-                                <span
-                                  className={
-                                    confirmed
-                                      ? 'text-sm font-medium text-green-700'
-                                      : item.status === 'Unclear'
-                                        ? 'text-sm font-medium text-orange-700'
-                                        : 'text-sm font-medium text-slate-500'
-                                  }
-                                >
-                                  {confirmed ? 'Confirmed' : 'To be confirmed'}
-                                  {item.status === 'Unclear' ? ' (Unclear)' : ''}
-                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className={
+                                      confirmed
+                                        ? 'text-sm font-medium text-green-700'
+                                        : item.status === 'Unclear'
+                                          ? 'text-sm font-medium text-orange-700'
+                                          : 'text-sm font-medium text-slate-500'
+                                    }
+                                  >
+                                    {confirmed ? 'Confirmed' : 'To be confirmed'}
+                                    {item.status === 'Unclear' ? ' (Unclear)' : ''}
+                                  </span>
+
+                                  {!confirmed && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setRemovedSlotIds((current) => [...current, item.slotId])
+                                      }
+                                      aria-label="Remove"
+                                      title="Remove"
+                                      className="rounded-md p-1 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                                    >
+                                      <svg
+                                        viewBox="0 0 16 16"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                      >
+                                        <path d="M2.5 4h11" />
+                                        <path d="M6 4V2.8A.8.8 0 0 1 6.8 2h2.4a.8.8 0 0 1 .8.8V4" />
+                                        <path d="M4 4l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9L12 4" />
+                                        <path d="M6.7 7v4M9.3 7v4" />
+                                      </svg>
+                                    </button>
+                                  )}
+                                </div>
+
+
                               </div>
 
                               {confirmed && (
