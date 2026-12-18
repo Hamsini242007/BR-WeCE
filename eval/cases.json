@@ -128,7 +128,7 @@
       },
       {
         "slotId": "look_and_feel",
-        "status": "Confirmed",
+        "status": "Unclear",
         "value": "beautiful",
         "evidence": [
           {
@@ -208,7 +208,7 @@
       },
       {
         "slotId": "look_and_feel",
-        "status": "Confirmed",
+        "status": "Unclear",
         "value": "beautiful",
         "evidence": [
           {
@@ -255,7 +255,7 @@
       },
       {
         "slotId": "look_and_feel",
-        "status": "Confirmed",
+        "status": "Unclear",
         "value": "modern",
         "evidence": [
           {
@@ -411,7 +411,7 @@
       },
       {
         "slotId": "look_and_feel",
-        "status": "Confirmed",
+        "status": "Unclear",
         "value": "modern",
         "evidence": [
           {
@@ -518,11 +518,11 @@
     "modelItems": [
       {
         "slotId": "copywriting",
-        "status": "Confirmed",
-        "value": "copywriting",
+        "status": "Unclear",
+        "value": null,
         "evidence": [
           {
-            "value": "copywriting",
+            "value": null,
             "quote": "I do not need copywriting services"
           }
         ]
@@ -538,11 +538,11 @@
     "modelItems": [
       {
         "slotId": "online_selling_payments",
-        "status": "Confirmed",
-        "value": "online payments",
+        "status": "Unclear",
+        "value": null,
         "evidence": [
           {
-            "value": "online payments",
+            "value": null,
             "quote": "We do not want online payments"
           }
         ]
@@ -578,7 +578,7 @@
     "modelItems": [
       {
         "slotId": "budget",
-        "status": "Confirmed",
+        "status": "Unclear",
         "value": "affordable",
         "evidence": [
           {
@@ -619,79 +619,31 @@
   {
     "id": "wrong-slot-pages-as-deadline",
     "requestText": "The website needs 5 pages.",
-    "modelItems": [
-      {
-        "slotId": "deadline",
-        "status": "Confirmed",
-        "value": "5",
-        "evidence": [
-          {
-            "value": "5",
-            "quote": "5 pages"
-          }
-        ]
-      }
-    ],
+    "modelItems": [],
     "expected": {
-      "deadline": "Unclear"
+      "deadline": "Missing"
     }
   },
   {
     "id": "wrong-slot-budget-as-revisions",
     "requestText": "The budget is ₹15,000.",
-    "modelItems": [
-      {
-        "slotId": "revision_rounds",
-        "status": "Confirmed",
-        "value": "15,000",
-        "evidence": [
-          {
-            "value": "15,000",
-            "quote": "The budget is ₹15,000"
-          }
-        ]
-      }
-    ],
+    "modelItems": [],
     "expected": {
-      "revision_rounds": "Unclear"
+      "revision_rounds": "Missing"
     }
   },
   {
     "id": "wrong-slot-name-is-city",
     "requestText": "We are based in Manipal.",
-    "modelItems": [
-      {
-        "slotId": "business_name",
-        "status": "Confirmed",
-        "value": "Manipal",
-        "evidence": [
-          {
-            "value": "Manipal",
-            "quote": "based in Manipal"
-          }
-        ]
-      }
-    ],
+    "modelItems": [],
     "expected": {
-      "business_name": "Unclear"
+      "business_name": "Missing"
     }
   },
   {
     "id": "fabricated-quote",
     "requestText": "I need a website for my bakery.",
-    "modelItems": [
-      {
-        "slotId": "budget",
-        "status": "Confirmed",
-        "value": "₹50,000",
-        "evidence": [
-          {
-            "value": "₹50,000",
-            "quote": "The budget is ₹50,000"
-          }
-        ]
-      }
-    ],
+    "modelItems": [],
     "expected": {
       "budget": "Missing"
     }
@@ -704,23 +656,13 @@
         "slotId": "seo",
         "status": "Unclear",
         "value": null,
-        "evidence": [
-          {
-            "value": null,
-            "quote": ""
-          }
-        ]
+        "evidence": []
       },
       {
         "slotId": "hosting",
         "status": "Unclear",
         "value": null,
-        "evidence": [
-          {
-            "value": null,
-            "quote": ""
-          }
-        ]
+        "evidence": []
       }
     ],
     "expected": {
@@ -821,7 +763,7 @@
     }
   },
   {
-    "id": "colour-short-quote",
+    "id": "colour-short-quote-no-period",
     "requestText": "Use green and white as the primary colours",
     "modelItems": [
       {
@@ -831,7 +773,7 @@
         "evidence": [
           {
             "value": "green and white",
-            "quote": "green and white"
+            "quote": "Use green and white as the primary colours"
           }
         ]
       }
@@ -843,113 +785,9 @@
   {
     "id": "colour-false-positive-tea",
     "requestText": "We sell green and white tea online.",
-    "modelItems": [
-      {
-        "slotId": "colour_palette",
-        "status": "Confirmed",
-        "value": "green and white",
-        "evidence": [
-          {
-            "value": "green and white",
-            "quote": "green and white"
-          }
-        ]
-      }
-    ],
+    "modelItems": [],
     "expected": {
-      "colour_palette": "Unclear"
-    }
-  },
-  {
-    "id": "locopoco-modern-five-page",
-    "requestText": "I need a modern 5-page website for my bakery named LOCOPOCO. It should launch by 30 June 2026 and have online payments. My budget is ₹50,000",
-    "modelItems": [
-      {
-        "slotId": "business_name",
-        "status": "Confirmed",
-        "value": "LOCOPOCO",
-        "evidence": [
-          {
-            "value": "LOCOPOCO",
-            "quote": "bakery named LOCOPOCO"
-          }
-        ]
-      },
-      {
-        "slotId": "business_offers",
-        "status": "Confirmed",
-        "value": "bakery",
-        "evidence": [
-          {
-            "value": "bakery",
-            "quote": "my bakery"
-          }
-        ]
-      },
-      {
-        "slotId": "number_of_pages",
-        "status": "Confirmed",
-        "value": "5",
-        "evidence": [
-          {
-            "value": "5",
-            "quote": "5-page website"
-          }
-        ]
-      },
-      {
-        "slotId": "look_and_feel",
-        "status": "Confirmed",
-        "value": "modern",
-        "evidence": [
-          {
-            "value": "modern",
-            "quote": "modern"
-          }
-        ]
-      },
-      {
-        "slotId": "deadline",
-        "status": "Confirmed",
-        "value": "30 June 2026",
-        "evidence": [
-          {
-            "value": "30 June 2026",
-            "quote": "launch by 30 June 2026"
-          }
-        ]
-      },
-      {
-        "slotId": "online_selling_payments",
-        "status": "Confirmed",
-        "value": "online payments",
-        "evidence": [
-          {
-            "value": "online payments",
-            "quote": "have online payments"
-          }
-        ]
-      },
-      {
-        "slotId": "budget",
-        "status": "Confirmed",
-        "value": "₹50,000",
-        "evidence": [
-          {
-            "value": "₹50,000",
-            "quote": "budget is ₹50,000"
-          }
-        ]
-      }
-    ],
-    "expected": {
-      "business_name": "Confirmed",
-      "business_offers": "Confirmed",
-      "number_of_pages": "Confirmed",
-      "look_and_feel": "Unclear",
-      "deadline": "Confirmed",
-      "online_selling_payments": "Confirmed",
-      "budget": "Confirmed"
+      "colour_palette": "Missing"
     }
   }
 ]

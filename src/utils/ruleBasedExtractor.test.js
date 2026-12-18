@@ -46,47 +46,40 @@ test("extracts explicit business name, type, and location", () => {
   const request =
     "GreenLeaf Cafe, a vegetarian cafe in Manipal.";
 
-  const { results } = analyse(request);
+  const { items, results } = analyse(request);
 
-  assert.equal(
-    findResult(results, "business_name").value,
-    "GreenLeaf Cafe"
-  );
-
-  assert.equal(
-    findResult(results, "business_offers").value,
-    "vegetarian cafe"
-  );
-
-  assert.equal(
-    findResult(results, "location_market").value,
-    "Manipal"
-  );
-
-  assert.ok(results.every((item) => item.status === "Confirmed"));
+  // The regex fallback can surface candidates and exact quotes, but it does
+  // not make semantic confirmations when the AI path is unavailable.
+  assert.equal(items.find((item) => item.slotId === "business_name").evidence[0].value, "GreenLeaf Cafe");
+  assert.equal(items.find((item) => item.slotId === "business_offers").evidence[0].value, "vegetarian cafe");
+  assert.equal(items.find((item) => item.slotId === "location_market").evidence[0].value, "Manipal");
+  assert.ok(results.every((item) => item.status === "Unclear"));
 });
 
 test("extracts a business name stated using 'called'", () => {
   const request = "I own a bakery called Crumb & Co.";
 
-  const { results } = analyse(request);
+  const { items, results } = analyse(request);
 
+  const candidate = items.find((item) => item.slotId === "business_name");
   const result = findResult(results, "business_name");
 
-  assert.equal(result.status, "Confirmed");
-  assert.equal(result.value, "Crumb & Co.");
+  assert.equal(candidate.evidence[0].value, "Crumb & Co.");
+  assert.equal(result.status, "Unclear");
   assert.ok(request.includes(result.evidence[0].quote));
 });
 
 test("extracts a directly stated offering", () => {
   const request = "We offer cakes and pastries.";
 
-  const { results } = analyse(request);
+  const { items, results } = analyse(request);
 
+  const candidate = items.find((item) => item.slotId === "business_offers");
   const result = findResult(results, "business_offers");
 
-  assert.ok(result);
-  assert.equal(result.status, "Confirmed");
+  assert.ok(candidate);
+  assert.equal(candidate.evidence[0].value, "cakes and pastries");
+  assert.equal(result.status, "Unclear");
   assert.ok(request.includes(result.evidence[0].quote));
 });
 

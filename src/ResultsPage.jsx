@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 
+import { getHighlightedRequest } from './utils/requestHighlighter.js'
+
 function FlowingLinesBackground() {
   const canvasRef = useRef(null)
 
@@ -168,77 +170,6 @@ function buildBrief(results) {
   return lines.join('\n')
 }
 
-function getHighlightedRequest(request, results, vagueMatches) {
-  const matches = []
-
-  for (const item of results) {
-    for (const evidence of item.evidence || []) {
-      if (!evidence.quote) continue
-
-      let from = 0
-      while (from < request.length) {
-        const start = request.indexOf(evidence.quote, from)
-        if (start === -1) break
-
-        matches.push({
-          start,
-          end: start + evidence.quote.length,
-          status: item.status,
-        })
-
-        from = start + Math.max(evidence.quote.length, 1)
-      }
-    }
-  }
-
-  for (const match of vagueMatches || []) {
-    if (
-      Number.isInteger(match.start) &&
-      Number.isInteger(match.end) &&
-      match.start >= 0 &&
-      match.end <= request.length &&
-      match.end > match.start
-    ) {
-      matches.push({
-        start: match.start,
-        end: match.end,
-        status: 'Vague',
-      })
-    }
-  }
-
-  const boundaries = new Set([0, request.length])
-  for (const match of matches) {
-    boundaries.add(match.start)
-    boundaries.add(match.end)
-  }
-
-  const points = [...boundaries].sort((a, b) => a - b)
-
-  return points.slice(0, -1).map((start, index) => {
-    const end = points[index + 1]
-    const active = matches.filter(
-      (match) => match.start < end && match.end > start
-    )
-
-    let status = null
-
-    if (active.some((match) => match.status === 'Vague')) {
-      status = 'Vague'
-    } else if (active.some((match) => match.status === 'Unclear')) {
-      status = 'Unclear'
-    } else if (active.some((match) => match.status === 'Confirmed')) {
-      status = 'Confirmed'
-    }
-
-    return {
-      text: request.slice(start, end),
-      status,
-      key: `${start}-${end}`,
-    }
-  })
-}
-
 export default function ResultsPage({ request, onBack }) {
   const [analysis, setAnalysis] = useState(null)
   const [brief, setBrief] = useState('')
@@ -327,7 +258,7 @@ export default function ResultsPage({ request, onBack }) {
   const questions = prioritizedQuestions.map((item) => item.question)
 
   const highlightedRequest = analysis
-    ? getHighlightedRequest(request, results, analysis.vagueMatches)
+    ? getHighlightedRequest(request, results)
     : []
 
   return (
