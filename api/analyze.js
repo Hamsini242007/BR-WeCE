@@ -170,7 +170,6 @@ export default async function handler(req, res) {
     });
   } catch {
     // Fail closed. Never persist the request or return unvalidated model output.
-    // Fail closed. Never persist the request or return unvalidated model output.
 const { items, results } = runRuleBasedFallback(requestText, slots);
 
 return res.status(200).json({
