@@ -1,4 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
+import {
+  downloadBriefAsPdf,
+  downloadBriefAsWord,
+} from './utils/exportBrief'
 
 function FlowingLinesBackground() {
   const canvasRef = useRef(null)
@@ -245,6 +249,7 @@ export default function ResultsPage({ request, onBack }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [removedSlotIds, setRemovedSlotIds] = useState([])
+  const [downloadOpen, setDownloadOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -431,13 +436,67 @@ export default function ResultsPage({ request, onBack }) {
                     <h2 className="text-lg font-semibold text-slate-900">
                       Draft brief
                     </h2>
-                    <button
-                      type="button"
-                      onClick={() => copyText(brief)}
-                      className="rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
-                    >
-                      Copy
-                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => copyText(brief)}
+                        className="rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
+                      >
+                        Copy
+                      </button>
+
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setDownloadOpen((open) => !open)}
+                          aria-expanded={downloadOpen}
+                          aria-haspopup="menu"
+                          className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-slate-800 transition hover:bg-slate-50"
+                        >
+                          Download
+                          <span
+                            aria-hidden="true"
+                            className={`text-xs transition-transform ${
+                              downloadOpen ? 'rotate-180' : ''
+                            }`}
+                          >
+                            ▾
+                          </span>
+                        </button>
+
+                        {downloadOpen && (
+                          <div
+                            role="menu"
+                            className="absolute right-0 z-20 mt-2 min-w-[150px] overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                downloadBriefAsPdf(brief)
+                                setDownloadOpen(false)
+                              }}
+                              className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+                            >
+                              PDF
+                            </button>
+
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={async () => {
+                                await downloadBriefAsWord(brief)
+                                setDownloadOpen(false)
+                              }}
+                              className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+                            >
+                              Word (.docx)
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   <textarea
