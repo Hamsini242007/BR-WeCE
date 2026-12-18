@@ -35,7 +35,8 @@ EVIDENCE RULES
 - If a slot has multiple values or descriptions appearing in different parts of the request, create separate evidence objects, each with its own exact quote and value.
 - Multiple distinct values for one slot are NOT automatically contradictory. First decide whether the slot can legitimately contain several values. For collection-style slots (for example features, page names, audiences, services, integrations, goals, languages, or reference websites), combine all explicitly stated compatible values into that one slot and mark it Confirmed when each value is clear. Keep each value in its own evidence object; the application combines the verified values.
 - For single-value slots (for example a page count, budget, deadline, or number of revision rounds), mark the slot Unclear only when the statements genuinely conflict for the same scope or condition. Different values that describe separate milestones, phases, options, or conditions are not automatically conflicts.
-- If a phrase is subjective or vague, preserve its exact wording as evidence. The application checks both the extracted value and its supporting quote against a fixed vague-word lexicon; do not relabel vague wording as specific.
+- If a phrase is subjective or vague, preserve its exact wording as evidence. The application checks the extracted value against a fixed vague-word lexicon and checks the supporting quote for the look-and-feel slot; do not relabel vague wording as specific.
+- If the client explicitly rejects, excludes, or says they do not need a feature or service, do not report it as a positive Confirmed requirement. Mark it Unclear because this schema does not separately represent negative requirements.
 - Use null when no safe specific value can be extracted.
 - Put ALL evidence belonging to one decision slot inside that slot's evidence array.
 - If statements conflict, preserve each conflicting statement as separate evidence. Do not choose a winner.

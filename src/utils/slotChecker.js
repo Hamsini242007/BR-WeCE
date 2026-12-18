@@ -2,9 +2,21 @@
 import { findVagueWords } from "./vagueWordMatcher.js";
 
 const SENTENCE_CONTEXT_SLOTS = new Set(["colour_palette"]);
+// These slots describe one value for the same project scope. Multiple
+// different values therefore need clarification rather than being combined.
+const SINGLE_VALUE_SLOTS = new Set([
+  "number_of_pages",
+  "budget",
+  "deadline",
+  "content_ready_date",
+  "revision_rounds",
+]);
+const STRICT_PATTERN_SLOTS = new Set(["colour_palette"]);
+const NEGATION_BEFORE_VALUE = /\b(?:do not|don't|does not|doesn't|did not|didn't|cannot|can't|will not|won't|must not|mustn't|should not|shouldn't|would not|wouldn't|need not|needn't|not|without|exclude(?:d|s|ing)?|avoid(?:ed|s|ing)?|no need(?: to)?|no)\b/iu;
+const NEGATION_AFTER_VALUE = /\b(?:is|are|was|were)\s+not\b|\b(?:isn't|aren't|wasn't|weren't)\s+(?:required|needed|necessary|included|wanted)\b|\bnot\s+(?:required|needed|necessary|included|wanted)\b/iu;
 
 export const SLOT_EVIDENCE_PATTERNS = {
-  business_name: /\b(?:my|our|the)\s+(?:business|company|brand|shop|store|restaurant|agency|studio|bakery|clinic|salon|firm)\s+(?:name\s+is|is|called|named)\b|\b(?:business|company|brand)\s+name\s+(?:is|:)|\b(?:called|named|known as)\b/i,
+  business_name: /\b(?:my|our|the)\s+(?:business|company|brand|shop|store|restaurant|agency|studio|bakery|showroom|clinic|salon|firm)\s+(?:name\s+is|is|called|named)\b|\b(?:business|company|brand)\s+name\s+(?:is|:)|\b(?:called|named|known as)\b/i,
   business_offers: /\b(?:(?:my|our|the)\s+)?(?:business|company|brand|bakery|shop|store|restaurant|agency|studio|clinic|salon|firm)\s+(?:offer(?:s|ing)?|sell(?:s|ing)?)\s+(?:\w+\s+){0,3}\w+\b|\b(?:we|I)\s+(?:offer|sell)\s+(?:\w+\s+){0,3}\w+\b|\bprovid(?:e|es|ing)\s+(?:\w+\s+){0,3}(?:products?|services?)\b|\bspeciali[sz]e[sd]?\b|\b(?:a|an)\s+(?:[\w-]+\s+){0,3}(?:business|cafe|caf\u00e9|restaurant|shop|store|agency|studio|bakery|clinic|salon|gym)\b/i,
   target_audience: /\b(?:target (?:audience|customers?|users?)|audience (?:is|includes|consists of)|aimed at|intended for|designed for|for children|for adults|for students|for businesses|serves? [\w ]+ people)\b/i,
   location_market: /\b(?:located in|based in|location|market|serve|serves|serving|operate in|operates in|operating in|customers in|across [A-Z][\w-]*)\b|\bin\s+(?!(?:English|Kannada|Hindi|Spanish|French)\b)[A-Z][\p{L}-]+/u,
@@ -21,7 +33,7 @@ export const SLOT_EVIDENCE_PATTERNS = {
   integrations: /\b(?:integrat(?:e|ion|ions)|connect to|connect with|social media|instagram|google maps|maps integration|email integration|mailchimp|whatsapp integration|third-party service)\b/i,
   multiple_languages: /\b(?:multiple languages|more than one language|multi-lingual|multilingual|bilingual|language support|languages?\s+(?:English|Spanish|French|Hindi|Kannada)|in\s+(?:English|Kannada)(?:\s+and\s+(?:English|Kannada))?)\b/i,
   look_and_feel: /\b(?:look and feel|visual style|design style|aesthetic|modern|minimalist|minimal|traditional|playful|professional|luxurious|bold design|clean design)\b/i,
-  colour_palette: /\b(?:colou?rs?|palette|colour scheme|color scheme|brand colours|brand colors|hex codes?)\b/i,
+  colour_palette: /\b(?:colou?rs?|palette|colour scheme|color scheme|brand colours|brand colors|hex codes?)\b|\b(?:prefer(?:s|red)?|want(?:s|ed)?|use|choose|selected?)\s+(?:black|white|red|blue|green|yellow|orange|purple|pink|brown|grey|gray|beige|navy|teal|maroon)\b/i,
   logo_brand_assets: /\b(?:logo|brand assets?|brand guidelines?|brand guide|brand kit|style guide|visual identity)\b/i,
   fonts: /\b(?:fonts?|typefaces?|typography|font family|font style|for headings|for body text)\b/i,
   reference_websites: /\b(?:reference websites?|example websites?|websites? (?:I|we) like|I like the websites? of|inspiration websites?|website references?|URL|urls)\b/i,
@@ -84,39 +96,85 @@ function valueInQuote(value, quote) {
 
 const STANDALONE_BRAND_NAME = /^(?:[A-Z][a-z]+[A-Z][A-Za-z0-9]*|[A-Z]{2,})(?:\s+[A-Z][A-Za-z0-9]*)*$/u;
 
-function matchesSlotEvidence(slot, entry, requestText) {
-  const pattern = SLOT_EVIDENCE_PATTERNS[slot.id];
+function patternMatchesSlot(slotId, quote, requestText) {
+  const pattern = SLOT_EVIDENCE_PATTERNS[slotId];
   if (!pattern) return false;
+  if (pattern.test(quote)) return true;
 
-  if (slot.id !== "business_name") {
-    if (pattern.test(entry.quote)) return true;
-
-    if (SENTENCE_CONTEXT_SLOTS.has(slot.id)) {
-      const sentences = sentencesForQuote(requestText, entry.quote);
-      return sentences.some((sentence) => pattern.test(sentence));
-    }
-
-    return false;
+  if (SENTENCE_CONTEXT_SLOTS.has(slotId)) {
+    return sentencesForQuote(requestText, quote).some((sentence) =>
+      pattern.test(sentence)
+    );
   }
-  const contextualMatch = pattern.test(entry.quote);
-  const quoteStart = requestText.indexOf(entry.quote);
-  const quoteEnd = quoteStart + entry.quote.length;
-  const before = requestText.slice(Math.max(0, quoteStart - 60), quoteStart);
-  const after = requestText.slice(quoteEnd, quoteEnd + 80);
-  const hasBusinessContext =
-    /\b(?:for|business|company|brand)\s*(?::|is|named|called)?\s*$/iu.test(before) ||
-    /^\s*,?\s*(?:is\s+)?(?:a|an)\b/iu.test(after);
-  const standaloneBrandMatch =
-    typeof entry.value === "string" &&
-    entry.quote.trim() === entry.value.trim() &&
-    STANDALONE_BRAND_NAME.test(entry.value.trim()) &&
-    hasBusinessContext;
-  const name = typeof entry.value === "string" ? entry.value.trim() : "";
-  const introducedInQuote =
-    STANDALONE_BRAND_NAME.test(name) &&
-    (entry.quote.includes(`for ${name}, a `) || entry.quote.includes(`for ${name}, an `));
 
-  return contextualMatch || standaloneBrandMatch || introducedInQuote;
+  return false;
+}
+
+function matchesSlotEvidence(slot, entry, requestText) {
+  const contextualMatch = patternMatchesSlot(slot.id, entry.quote, requestText);
+
+  if (slot.id === "business_name") {
+    const quoteStart = requestText.indexOf(entry.quote);
+    const quoteEnd = quoteStart + entry.quote.length;
+    const before = requestText.slice(Math.max(0, quoteStart - 60), quoteStart);
+    const after = requestText.slice(quoteEnd, quoteEnd + 80);
+    const hasBusinessContext =
+      /\b(?:for|business|company|brand)\s*(?::|is|named|called)?\s*$/iu.test(before) ||
+      /^\s*,?\s*(?:is\s+)?(?:a|an)\b/iu.test(after);
+    const standaloneBrandMatch =
+      typeof entry.value === "string" &&
+      entry.quote.trim() === entry.value.trim() &&
+      STANDALONE_BRAND_NAME.test(entry.value.trim()) &&
+      hasBusinessContext;
+    const name = typeof entry.value === "string" ? entry.value.trim() : "";
+    const introducedInQuote =
+      STANDALONE_BRAND_NAME.test(name) &&
+      (entry.quote.includes(`for ${name}, a `) || entry.quote.includes(`for ${name}, an `));
+
+    if (contextualMatch || standaloneBrandMatch || introducedInQuote) return true;
+
+    // A standalone proper noun is not enough to establish a business name.
+    // Require business context for names that do not match an explicit naming phrase.
+    return false;
+  } else if (contextualMatch) {
+    return true;
+  }
+
+  // Slot patterns are useful for catching an obvious cross-slot assignment,
+  // but they are not a whitelist of acceptable natural-language phrasing.
+  // If no competing slot recognises the quote, let the AI's semantic mapping
+  // stand and rely on the strict quote/value provenance checks below.
+  const clearlyBelongsToAnotherSlot = Object.keys(SLOT_EVIDENCE_PATTERNS).some(
+    (otherSlotId) =>
+      otherSlotId !== slot.id &&
+      patternMatchesSlot(otherSlotId, entry.quote, requestText)
+  );
+
+  return !STRICT_PATTERN_SLOTS.has(slot.id) && !clearlyBelongsToAnotherSlot;
+}
+
+function isNegatedEvidence(entry) {
+  if (typeof entry.value !== "string" || !entry.value.trim()) return false;
+
+  const quote = entry.quote.toLowerCase();
+  const value = entry.value.trim().toLowerCase();
+  const valueStart = quote.indexOf(value);
+  if (valueStart === -1) return false;
+
+  // Restrict the check to the clause containing this value. A negative
+  // statement about copywriting must not negate a separate payment requirement.
+  const prefix = quote
+    .slice(0, valueStart)
+    .split(/[,;.!?]|\bbut\b|\bhowever\b/iu)
+    .at(-1);
+  const suffix = quote
+    .slice(valueStart + value.length)
+    .split(/[,;.!?]|\bbut\b|\bhowever\b/iu)[0];
+
+  if (/\bnot\s+(?:only|just)\b/iu.test(prefix)) return false;
+  if (/\bno\s+(?:later|earlier)\b/iu.test(prefix)) return false;
+
+  return NEGATION_BEFORE_VALUE.test(prefix) || NEGATION_AFTER_VALUE.test(suffix);
 }
 
 function validEvidenceShape(evidence, requestText) {
@@ -238,44 +296,28 @@ export function checkSlots({
   }
 
   const allowed = new Set(slots.map((slot) => slot.id));
-  const seen = new Set();
+  const extractedBySlot = new Map();
 
+  // Treat each model item as an untrusted candidate, not as a reason to abort
+  // the whole analysis. Ignore unknown slots and merge duplicate slot records;
+  // valid evidence for one slot must survive an unrelated malformed item.
   for (const item of extractedItems) {
-    if (
-      !item ||
-      typeof item.slotId !== "string" ||
-      !allowed.has(item.slotId)
-    ) {
-      throw new Error(
-        "Extraction contains an unknown or invalid slotId"
-      );
+    if (!item || typeof item.slotId !== "string" || !allowed.has(item.slotId)) {
+      continue;
     }
 
-    if (seen.has(item.slotId)) {
-      throw new Error(
-        `Duplicate slotId returned by model: ${item.slotId}`
-      );
-    }
+    const incomingEvidence = Array.isArray(item.evidence) ? item.evidence : [];
+    const existing = extractedBySlot.get(item.slotId);
 
-    seen.add(item.slotId);
-
-    if (!Array.isArray(item.evidence) || item.evidence.length === 0) {
-      throw new Error(
-        `Slot ${item.slotId} must contain at least one evidence item`
-      );
-    }
-
-    if (!["Confirmed", "Unclear"].includes(item.status)) {
-      throw new Error(
-        `Invalid status for slot ${item.slotId}`
-      );
+    if (existing) {
+      existing.evidence.push(...incomingEvidence);
+    } else {
+      extractedBySlot.set(item.slotId, { evidence: [...incomingEvidence] });
     }
   }
 
   return slots.map((slot) => {
-    const item = extractedItems.find(
-      (entry) => entry.slotId === slot.id
-    );
+    const item = extractedBySlot.get(slot.id);
 
     const base = {
       slotId: slot.id,
@@ -299,24 +341,29 @@ export function checkSlots({
       (entry) => !validEvidenceShape(entry, requestText)
     );
 
+    const seenEvidence = new Set();
     const evidence = item.evidence
-      .filter((entry) =>
-        validEvidenceShape(entry, requestText)
-      )
+      .filter((entry) => validEvidenceShape(entry, requestText))
+      .filter((entry) => {
+        const key = `${entry.value ?? ""}\u0000${entry.quote}`;
+        if (seenEvidence.has(key)) return false;
+        seenEvidence.add(key);
+        return true;
+      })
       .map((entry) => ({
         quote: entry.quote,
         // Never trust a value that cannot be verified inside its quote.
         value:
-          entry.value !== null &&
-          valueInQuote(entry.value, entry.quote)
+          entry.value !== null && valueInQuote(entry.value, entry.quote)
             ? entry.value
             : null,
       }));
 
     if (evidence.length === 0) {
-      return hasInvalidEvidence
-        ? { ...base, status: "Unclear" }
-        : base;
+      // With no verbatim source evidence, the request has not established that
+      // this topic was mentioned. Keep the slot Missing rather than creating
+      // an unsupported Unclear item from a malformed model response.
+      return base;
     }
 
     const values = [
@@ -331,13 +378,13 @@ export function checkSlots({
       (entry) => entry.value === null
     );
 
-    // A deadline is a single decision slot. Two distinct, independently
-    // supported date values conflict; preserve both quotes but do not confirm.
+    // Distinct values in a single-value slot conflict; preserve both quotes
+    // for review instead of silently choosing one.
     const hasContradictoryValues =
-      slot.id === "deadline" && values.length > 1;
+      SINGLE_VALUE_SLOTS.has(slot.id) && values.length > 1;
 
-    // Check both the extracted value and its supporting quote. Checking only
-    // the value lets the model hide a vague phrase by extracting a nearby noun.
+    // Keep clause boundaries for detecting evidence that spans independent
+    // requirements. Vague wording itself is checked against the extracted value.
     const sourceClausesByEvidence = evidence.map((entry) =>
       sourceClausesForQuote(requestText, entry.quote)
     );
@@ -346,30 +393,35 @@ export function checkSlots({
       (sourceClauses) => sourceClauses.length > 1
     );
 
-    const vague = evidence.some((entry, index) => {
-      const sourceClauses = sourceClausesByEvidence[index];
+    const hasNegatedEvidence = evidence.some(isNegatedEvidence);
 
-      return (
-        findVagueWords(entry.quote).length > 0 ||
-        (typeof entry.value === "string" &&
-          findVagueWords(entry.value).length > 0) ||
-        sourceClauses.some(
-          (clause) => findVagueWords(clause).length > 0
-        )
-      );
+    const vague = evidence.some((entry) => {
+      // Judge vagueness on the extracted requirement, not every word in its
+      // surrounding sentence. Otherwise "modern" can incorrectly downgrade
+      // an unrelated, concrete value such as "LOCOPOCO" or "5".
+      const valueIsVague =
+        typeof entry.value === "string" &&
+        findVagueWords(entry.value).length > 0;
+
+      // A style quote may contain the vague wording while the model extracts
+      // only a nearby noun (for example, "design" from "modern design").
+      const vagueStyleEvidence =
+        slot.id === "look_and_feel" && findVagueWords(entry.quote).length > 0;
+
+      return valueIsVague || vagueStyleEvidence;
     });
 
-    const pattern = SLOT_EVIDENCE_PATTERNS[slot.id];
-
-    // Fail closed: every decision slot must have an explicit semantic guard.
-    // A quote that exists in the request is not sufficient if it belongs to another slot.
-    const slotMismatch =
-      !pattern || evidence.some((entry) => !matchesSlotEvidence(slot, entry, requestText));
+    // Slot patterns catch obvious cross-slot assignments without acting as a
+    // whitelist for every valid way a client might phrase a requirement.
+    const slotMismatch = evidence.some((entry) =>
+      !matchesSlotEvidence(slot, entry, requestText)
+    );
 
     const status =
       !hasInvalidEvidence &&
       !hasNullEvidence &&
       !hasContradictoryValues &&
+      !hasNegatedEvidence &&
       !vague &&
       !hasCrossClauseEvidence &&
       !slotMismatch &&

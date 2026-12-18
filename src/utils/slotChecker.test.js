@@ -51,14 +51,32 @@ test("preserves contradictory values as evidence in one slot", () => {
   assert.equal(slot.evidence.length, 2);
 });
 
-test("rejects repeated slot IDs rather than creating duplicate result records", () => {
-  const repeated = ["business_name", "business_name"].map((slotId) => ({ slotId, status: "Confirmed", value: "ABC", evidence: [{ value: "ABC", quote: "ABC" }] }));
-  assert.throws(() => run("ABC", repeated), /Duplicate slotId/);
+test("merges duplicate slot records without duplicating the final slot", () => {
+  const request = "My business is ABC Bakery.";
+  const repeated = [
+    { slotId: "business_name", status: "Confirmed", value: "ABC Bakery", evidence: [{ value: "ABC Bakery", quote: "My business is ABC Bakery" }] },
+    { slotId: "business_name", status: "Confirmed", value: "ABC Bakery", evidence: [{ value: "ABC Bakery", quote: "ABC Bakery" }] },
+  ];
+  const results = run(request, repeated);
+
+  assert.equal(results.length, selected.length);
+  assert.equal(find(results, "business_name").status, "Confirmed");
+  assert.equal(find(results, "business_name").evidence.length, 2);
+});
+
+test("ignores an unknown slot instead of failing the complete extraction", () => {
+  const request = "My business is ABC Bakery.";
+  const results = run(request, [
+    { slotId: "not_a_real_slot", status: "Confirmed", value: "invented", evidence: [{ value: "invented", quote: "invented" }] },
+    { slotId: "business_name", status: "Confirmed", value: "ABC Bakery", evidence: [{ value: "ABC Bakery", quote: "My business is ABC Bakery" }] },
+  ]);
+
+  assert.equal(find(results, "business_name").status, "Confirmed");
 });
 
 test("does not confirm fabricated quotes", () => {
   const results = run("My business is ABC Bakery.", [{ slotId: "business_name", status: "Confirmed", value: "XYZ Cafe", evidence: [{ value: "XYZ Cafe", quote: "My business is XYZ Cafe" }] }]);
-  assert.equal(find(results, "business_name").status, "Unclear");
+  assert.equal(find(results, "business_name").status, "Missing");
   assert.equal(find(results, "business_name").evidence.length, 0);
 });
 
@@ -140,7 +158,7 @@ test("still rejects evidence with a fabricated quote", () => {
     }]
   );
 
-  assert.equal(find(results, "business_name").status, "Unclear");
+  assert.equal(find(results, "business_name").status, "Missing");
   assert.equal(find(results, "business_name").evidence.length, 0);
 });
 
@@ -369,8 +387,8 @@ test("marks both requirements unclear when each associated clause is vague", () 
 
   assert.equal(find(results, "look_and_feel").status, "Unclear");
   assert.equal(find(results, "look_and_feel").value, null);
-  assert.equal(find(results, "key_features").status, "Unclear");
-  assert.equal(find(results, "key_features").value, null);
+  assert.equal(find(results, "key_features").status, "Confirmed");
+  assert.equal(find(results, "key_features").value, "gallery");
 });
 
 test("does not confirm a slot using evidence that spans coordinated clauses", () => {
@@ -614,9 +632,60 @@ test("rejects hallucinated confirmations for all slots on a one-word request", (
   });
 
   assert.equal(results.length, 47);
-  assert.ok(results.every((result) => result.status === "Unclear"));
+  assert.ok(results.every((result) => result.status === "Missing"));
   assert.ok(results.every((result) => result.value === null));
 });
+test("does not let a negative requirement contaminate a separate positive requirement", () => {
+  const request = "We do not need copywriting, but we do need online payments.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "online_selling_payments")],
+    extractedItems: [{
+      slotId: "online_selling_payments",
+      status: "Confirmed",
+      value: "online payments",
+      evidence: [{ value: "online payments", quote: request }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Confirmed");
+  assert.equal(result.value, "online payments");
+});
+
+test("does not treat the deadline phrase 'no later than' as a negation", () => {
+  const request = "The website must launch no later than 30 June 2027.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "deadline")],
+    extractedItems: [{
+      slotId: "deadline",
+      status: "Confirmed",
+      value: "30 June 2027",
+      evidence: [{ value: "30 June 2027", quote: request }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Confirmed");
+  assert.equal(result.value, "30 June 2027");
+});
+
+test("does not confirm a positive feature when the client explicitly rejects it", () => {
+  const request = "We do not want online payments.";
+  const result = checkSlots({
+    requestText: request,
+    slots: [slots.find((slot) => slot.id === "online_selling_payments")],
+    extractedItems: [{
+      slotId: "online_selling_payments",
+      status: "Confirmed",
+      value: "online payments",
+      evidence: [{ value: "online payments", quote: request }],
+    }],
+  })[0];
+
+  assert.equal(result.status, "Unclear");
+  assert.equal(result.value, null);
+});
+
 test("rejects a number that only appears as part of a larger number", () => {
   const request = "The website must have 100 pages.";
 
@@ -889,6 +958,38 @@ test("does not mistake a location or generic title-case phrase for a standalone 
     })[0];
     assert.notEqual(result.status, "Confirmed", requestText);
   }
+});
+
+test("LOCOPOCO request confirms concrete values without vague-word contamination", () => {
+  const request = "I need a modern 5-page website for my bakery named LOCOPOCO. It should launch by 30 June 2026 and have online payments. My budget is ₹50,000";
+  const extractedItems = [
+    { slotId: "business_name", status: "Confirmed", value: "LOCOPOCO", evidence: [{ value: "LOCOPOCO", quote: "bakery named LOCOPOCO" }] },
+    { slotId: "business_offers", status: "Confirmed", value: "bakery", evidence: [{ value: "bakery", quote: "my bakery" }] },
+    { slotId: "number_of_pages", status: "Confirmed", value: "5", evidence: [{ value: "5", quote: "5-page website" }] },
+    { slotId: "look_and_feel", status: "Confirmed", value: "modern", evidence: [{ value: "modern", quote: "modern" }] },
+    { slotId: "deadline", status: "Confirmed", value: "30 June 2026", evidence: [{ value: "30 June 2026", quote: "launch by 30 June 2026" }] },
+    { slotId: "online_selling_payments", status: "Confirmed", value: "online payments", evidence: [{ value: "online payments", quote: "have online payments" }] },
+    { slotId: "budget", status: "Confirmed", value: "₹50,000", evidence: [{ value: "₹50,000", quote: "budget is ₹50,000" }] },
+  ];
+
+  const results = checkSlots({ requestText: request, extractedItems, slots });
+  const expected = {
+    business_name: "Confirmed",
+    business_offers: "Confirmed",
+    number_of_pages: "Confirmed",
+    look_and_feel: "Unclear",
+    deadline: "Confirmed",
+    online_selling_payments: "Confirmed",
+    budget: "Confirmed",
+  };
+
+  for (const [slotId, status] of Object.entries(expected)) {
+    assert.equal(find(results, slotId).status, status, slotId);
+  }
+  assert.equal(find(results, "business_name").value, "LOCOPOCO");
+  assert.equal(find(results, "business_offers").value, "bakery");
+  assert.equal(find(results, "number_of_pages").value, "5");
+  assert.equal(find(results, "look_and_feel").value, null);
 });
 
 const spacingSlots = [
