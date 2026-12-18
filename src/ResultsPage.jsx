@@ -527,9 +527,14 @@ export default function ResultsPage({ request, onBack }) {
                                   {!confirmed && (
                                     <button
                                       type="button"
-                                      onClick={() =>
+                                      onClick={() => {
+                                        const nextVisibleResults = visibleResults.filter(
+                                          (result) => result.slotId !== item.slotId
+                                        )
+
                                         setRemovedSlotIds((current) => [...current, item.slotId])
-                                      }
+                                        setBrief(buildBrief(nextVisibleResults))
+                                      }}
                                       aria-label="Remove"
                                       title="Remove"
                                       className="rounded-md p-1 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
