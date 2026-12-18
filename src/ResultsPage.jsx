@@ -304,7 +304,7 @@ function buildBrief(results) {
     )
   } else {
     for (const [category, items] of grouped) {
-      lines.push(category)
+      lines.push(`${category}:`)
 
       for (const item of items) {
         const template =
