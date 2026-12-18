@@ -289,3 +289,14 @@ test("rejects fabricated AI evidence and never exposes raw model output", async 
   assert.deepEqual(res.body.items, res.body.results);
   assert.equal(JSON.stringify(res.body).includes("LOCOPOCO"), false);
 });
+
+test("expanded fallback confirms more than 20 facts when the API key is missing", async () => {
+  const requestText = `GreenLeaf Cafe, a vegetarian cafe in Manipal. Our target audience is students and families. The main goal is to attract more customers. The website should have exactly 4 pages: Home, Menu, About and Contact pages. Include a gallery and a contact form with name, email and message fields. We need online payments via Razorpay. The admin can manage products and orders. Integrate Google Maps and WhatsApp. The site must support English and Kannada. Use a minimalist design with green and white as the primary colours. Use our existing logo. Make it responsive for mobile and desktop. We will provide the website text. We need a privacy policy. Use React for the frontend. The domain name is greenleaf.example. Host on Vercel. Include SEO and Google Analytics. The site must use HTTPS. Our budget is ₹15,000. The deadline is 20 January 2027. We need 2 rounds of revisions. Communicate via email. The project is considered done when all 4 pages are delivered.`;
+
+  const res = await invoke({ body: { requestText } });
+  assertValidFallback(res, requestText);
+
+  const confirmed = res.body.results.filter((item) => item.status === "Confirmed");
+  assert.ok(confirmed.length >= 20, `Expected at least 20 confirmed facts, got ${confirmed.length}`);
+  assert.equal(res.body.mode, "fallback");
+});
