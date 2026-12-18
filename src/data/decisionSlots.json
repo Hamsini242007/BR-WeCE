@@ -138,7 +138,7 @@
   {
     "id": "look_and_feel",
     "category": "Design",
-    "label": "Look and feel (what “modern” means)",
+    "label": "Look and feel",
     "question": "What visual style or look and feel do you want?",
     "purpose": "Capture the requested visual style; unresolved subjective descriptions remain Unclear.",
     "priority": "High"
@@ -290,7 +290,7 @@
   {
     "id": "deadline",
     "category": "Budget and timeline",
-    "label": "Deadline (what “quickly” means)",
+    "label": "Deadline",
     "question": "What is the required completion or launch date?",
     "purpose": "Capture the required project completion, delivery or launch date.",
     "priority": "High"
