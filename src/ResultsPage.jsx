@@ -126,10 +126,158 @@ function FlowingLinesBackground() {
   return <canvas ref={canvasRef} className="contour-bg" aria-hidden="true" />
 }
 
+const briefSentenceTemplates = {
+  business_name: (value) =>
+    `The business is called ${value}.`,
+
+  business_offers: (value) =>
+    `The business offers ${value}.`,
+
+  target_audience: (value) =>
+    `The primary target audience is ${value}.`,
+
+  location_market: (value) =>
+    `The website will target the ${value} market.`,
+
+  primary_goal: (value) =>
+    `The primary goal of the website is ${value}.`,
+
+  secondary_goals: (value) =>
+    `The website also aims to ${value}.`,
+
+  success_measurement: (value) =>
+    `Success will be measured by ${value}.`,
+
+  main_call_to_action: (value) =>
+    `The main call to action will be ${value}.`,
+
+  number_of_pages: (value) =>
+    `The website will contain ${value}.`,
+
+  page_list: (value) =>
+    `The planned pages are ${value}.`,
+
+  key_features: (value) =>
+    `The website should include ${value}.`,
+
+  contact_form: (value) =>
+    `Visitors should be able to use a ${value}.`,
+
+  online_selling_payments: (value) =>
+    `Online selling and payment requirements are ${value}.`,
+
+  content_management: (value) =>
+    `The website should use ${value} for content management.`,
+
+  integrations: (value) =>
+    `The website should integrate with ${value}.`,
+
+  multiple_languages: (value) =>
+    `The website should support ${value}.`,
+
+  look_and_feel: (value) =>
+    `The website should have a ${value} visual style.`,
+
+  colour_palette: (value) =>
+    `The preferred colour palette is ${value}.`,
+
+  fonts: (value) =>
+    `The preferred fonts are ${value}.`,
+
+  logo_brand_assets: (value) =>
+    `The client will provide ${value}.`,
+
+  reference_websites: (value) =>
+    `The design should take inspiration from ${value}.`,
+
+  competitors_inspiration: (value) =>
+    `Competitor or inspiration references include ${value}.`,
+
+  mobile_tablet_support: (value) =>
+    `The website should support ${value}.`,
+
+  text_supplier: (value) =>
+    `Website text will be supplied by ${value}.`,
+
+  images_video_supplier: (value) =>
+    `Images and videos will be supplied by ${value}.`,
+
+  copywriting: (value) =>
+    `Copywriting requirements are ${value}.`,
+
+  content_ready_date: (value) =>
+    `The content is expected to be ready by ${value}.`,
+
+  legal_pages: (value) =>
+    `The required legal pages are ${value}.`,
+
+  platform_tech_stack: (value) =>
+    `The website will use ${value}.`,
+
+  domain_name: (value) =>
+    `The domain name will be ${value}.`,
+
+  hosting: (value) =>
+    `The website will be hosted on ${value}.`,
+
+  seo: (value) =>
+    `SEO requirements include ${value}.`,
+
+  analytics: (value) =>
+    `Analytics requirements include ${value}.`,
+
+  accessibility_browser_support: (value) =>
+    `Accessibility and browser support requirements are ${value}.`,
+
+  security_performance: (value) =>
+    `Security and performance requirements include ${value}.`,
+
+  budget: (value) =>
+    `The project budget is ${value}.`,
+
+  deadline: (value) =>
+    `The project should be completed by ${value}.`,
+
+  milestones: (value) =>
+    `The project milestones are ${value}.`,
+
+  rush_priority: (value) =>
+    `The project has the following priority requirements: ${value}.`,
+
+  main_contact: (value) =>
+    `The main project contact will be ${value}.`,
+
+  communication_channel: (value) =>
+    `Project communication will take place through ${value}.`,
+
+  revision_rounds: (value) =>
+    `The project includes ${value}.`,
+
+  payment_terms: (value) =>
+    `The payment terms are ${value}.`,
+
+  approval_process: (value) =>
+    `The approval process is ${value}.`,
+
+  definition_of_done: (value) =>
+    `The project will be considered complete when ${value}.`,
+
+  post_launch_support: (value) =>
+    `Post-launch support will include ${value}.`,
+
+  ownership_handover: (value) =>
+    `Ownership and handover requirements are ${value}.`,
+}
+
 
 function buildBrief(results) {
-  const confirmed = results.filter((item) => item.status === 'Confirmed')
-  const open = results.filter((item) => item.status !== 'Confirmed')
+  const confirmed = results.filter(
+    (item) => item.status === 'Confirmed'
+  )
+
+  const open = results.filter(
+    (item) => item.status !== 'Confirmed'
+  )
 
   const grouped = new Map()
 
@@ -137,35 +285,59 @@ function buildBrief(results) {
     if (!grouped.has(item.category)) {
       grouped.set(item.category, [])
     }
+
     grouped.get(item.category).push(item)
   }
 
   const lines = [
-    'BRIEFREADY — DRAFT PROJECT BRIEF',
-    '',
-    'CONFIRMED REQUIREMENTS',
+    'BRIEFREADY — PROJECT BRIEF',
     '',
   ]
 
+  // CONFIRMED REQUIREMENTS
   if (grouped.size === 0) {
-    lines.push('No requirements are confirmed yet.')
+    lines.push(
+      'No project requirements have been confirmed yet.',
+      ''
+    )
   } else {
     for (const [category, items] of grouped) {
       lines.push(category)
+
       for (const item of items) {
-        lines.push(`- ${item.label}: ${item.value}`)
+        const template =
+          briefSentenceTemplates[item.slotId]
+
+        if (template) {
+          lines.push(template(item.value))
+        } else {
+          // Safe fallback for any future slot
+          lines.push(`${item.label}: ${item.value}`)
+        }
       }
+
       lines.push('')
     }
   }
 
-  lines.push('TO BE CONFIRMED', '')
+  // TO BE CONFIRMED
+  lines.push('TO BE CONFIRMED')
+  lines.push('')
 
   if (open.length === 0) {
-    lines.push('None')
+    lines.push(
+      'All project requirements have been confirmed.'
+    )
   } else {
+    lines.push(
+      'The following project details still need to be confirmed:',
+      ''
+    )
+
     for (const item of open) {
-      lines.push(`- ${item.label}: To be confirmed`)
+      lines.push(
+        `- ${item.label}`
+      )
     }
   }
 
