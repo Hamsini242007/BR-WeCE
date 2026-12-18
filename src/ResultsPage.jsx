@@ -306,9 +306,25 @@ export default function ResultsPage({ request, onBack }) {
     (item) => !removedSlotIds.includes(item.slotId)
   )
 
-  const questions = visibleResults
-    .filter((item) => item.status !== 'Confirmed')
-    .map((item) => item.question)
+  const questionItems = visibleResults
+  .filter((item) => item.status !== 'Confirmed' && item.question)
+  .map((item) => ({
+    question: item.question,
+    priority:
+      item.priority === 'High'
+        ? 'High'
+        : item.priority === 'Medium'
+          ? 'Medium'
+          : null,
+  }))
+
+  const prioritizedQuestions = [
+    ...questionItems.filter((item) => item.priority === 'High'),
+    ...questionItems.filter((item) => item.priority === 'Medium'),
+    ...questionItems.filter((item) => item.priority === null),
+  ]
+
+  const questions = prioritizedQuestions.map((item) => item.question)
 
   const highlightedRequest = analysis
     ? getHighlightedRequest(request, results, analysis.vagueMatches)
@@ -445,16 +461,79 @@ export default function ResultsPage({ request, onBack }) {
                       onClick={() => copyText(questions.join('\n'))}
                       className="rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
                     >
-                      Copy questions
+                      Copy All
                     </button>
                   </div>
 
-                  {questions.length > 0 ? (
-                    <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-700">
-                      {questions.map((question, index) => (
-                        <li key={`${index}-${question}`}>{question}</li>
-                      ))}
-                    </ol>
+                  {prioritizedQuestions.length > 0 ? (
+                    <div className="mt-3 space-y-4">
+                      {['High', 'Medium'].map((priority) => {
+                        const items = prioritizedQuestions.filter(
+                          (item) => item.priority === priority
+                        )
+
+                        if (items.length === 0) return null
+
+                        return (
+                          <div key={priority}>
+                            <div className="mb-2 flex items-center justify-between">
+                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                {priority} priority
+                              </h3>
+                              <button
+                                type="button"
+                                onClick={() => copyText(items.map((item) => item.question).join('\n'))}
+                                className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                              >
+                                Copy
+                              </button>
+                            </div>
+
+                            <ol className="list-decimal space-y-2 pl-5 text-slate-700">
+                              {items.map((item, index) => (
+                                <li key={`${priority}-${index}-${item.question}`}>
+                                  {item.question}
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
+                        )
+                      })}
+
+                      {prioritizedQuestions.some((item) => item.priority === null) && (
+                        <div>
+                          <div className="mb-2 flex items-center justify-between">
+                            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                              Other questions
+                            </h3>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                copyText(
+                                  prioritizedQuestions
+                                    .filter((item) => item.priority === null)
+                                    .map((item) => item.question)
+                                    .join('\n')
+                                )
+                              }
+                              className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            >
+                              Copy
+                            </button>
+                          </div>
+
+                          <ol className="list-decimal space-y-2 pl-5 text-slate-700">
+                            {prioritizedQuestions
+                              .filter((item) => item.priority === null)
+                              .map((item, index) => (
+                                <li key={`other-${index}-${item.question}`}>
+                                  {item.question}
+                                </li>
+                              ))}
+                          </ol>
+                        </div>
+                      )}
+                    </div>
                   ) : (
                     <p className="mt-3 text-slate-600">
                       No outstanding questions.
