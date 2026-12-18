@@ -282,6 +282,7 @@ export function checkSlots({
       category: slot.category,
       label: slot.label,
       question: slot.question,
+      priority: slot.priority,
       status: "Missing",
       value: null,
       evidence: [],
