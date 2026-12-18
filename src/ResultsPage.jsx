@@ -1,4 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
+import {
+  downloadBriefAsPdf,
+  downloadBriefAsWord,
+} from './utils/exportBrief'
+
+import { getHighlightedRequest } from './utils/requestHighlighter.js'
 
 function FlowingLinesBackground() {
   const canvasRef = useRef(null)
@@ -168,82 +174,13 @@ function buildBrief(results) {
   return lines.join('\n')
 }
 
-function getHighlightedRequest(request, results, vagueMatches) {
-  const matches = []
-
-  for (const item of results) {
-    for (const evidence of item.evidence || []) {
-      if (!evidence.quote) continue
-
-      let from = 0
-      while (from < request.length) {
-        const start = request.indexOf(evidence.quote, from)
-        if (start === -1) break
-
-        matches.push({
-          start,
-          end: start + evidence.quote.length,
-          status: item.status,
-        })
-
-        from = start + Math.max(evidence.quote.length, 1)
-      }
-    }
-  }
-
-  for (const match of vagueMatches || []) {
-    if (
-      Number.isInteger(match.start) &&
-      Number.isInteger(match.end) &&
-      match.start >= 0 &&
-      match.end <= request.length &&
-      match.end > match.start
-    ) {
-      matches.push({
-        start: match.start,
-        end: match.end,
-        status: 'Vague',
-      })
-    }
-  }
-
-  const boundaries = new Set([0, request.length])
-  for (const match of matches) {
-    boundaries.add(match.start)
-    boundaries.add(match.end)
-  }
-
-  const points = [...boundaries].sort((a, b) => a - b)
-
-  return points.slice(0, -1).map((start, index) => {
-    const end = points[index + 1]
-    const active = matches.filter(
-      (match) => match.start < end && match.end > start
-    )
-
-    let status = null
-
-    if (active.some((match) => match.status === 'Vague')) {
-      status = 'Vague'
-    } else if (active.some((match) => match.status === 'Unclear')) {
-      status = 'Unclear'
-    } else if (active.some((match) => match.status === 'Confirmed')) {
-      status = 'Confirmed'
-    }
-
-    return {
-      text: request.slice(start, end),
-      status,
-      key: `${start}-${end}`,
-    }
-  })
-}
-
 export default function ResultsPage({ request, onBack }) {
   const [analysis, setAnalysis] = useState(null)
   const [brief, setBrief] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [removedSlotIds, setRemovedSlotIds] = useState([])
+  const [downloadOpen, setDownloadOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -300,12 +237,33 @@ export default function ResultsPage({ request, onBack }) {
   }
 
   const results = analysis?.results || []
-  const questions = results
-    .filter((item) => item.status !== 'Confirmed')
-    .map((item) => item.question)
+
+  const visibleResults = results.filter(
+    (item) => !removedSlotIds.includes(item.slotId)
+  )
+
+  const questionItems = visibleResults
+  .filter((item) => item.status !== 'Confirmed' && item.question)
+  .map((item) => ({
+    question: item.question,
+    priority:
+      item.priority === 'High'
+        ? 'High'
+        : item.priority === 'Medium'
+          ? 'Medium'
+          : null,
+  }))
+
+  const prioritizedQuestions = [
+    ...questionItems.filter((item) => item.priority === 'High'),
+    ...questionItems.filter((item) => item.priority === 'Medium'),
+    ...questionItems.filter((item) => item.priority === null),
+  ]
+
+  const questions = prioritizedQuestions.map((item) => item.question)
 
   const highlightedRequest = analysis
-    ? getHighlightedRequest(request, results, analysis.vagueMatches)
+    ? getHighlightedRequest(request, results)
     : []
 
   return (
@@ -409,13 +367,67 @@ export default function ResultsPage({ request, onBack }) {
                     <h2 className="text-lg font-semibold text-slate-900">
                       Draft brief
                     </h2>
-                    <button
-                      type="button"
-                      onClick={() => copyText(brief)}
-                      className="rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
-                    >
-                      Copy
-                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => copyText(brief)}
+                        className="rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
+                      >
+                        Copy
+                      </button>
+
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setDownloadOpen((open) => !open)}
+                          aria-expanded={downloadOpen}
+                          aria-haspopup="menu"
+                          className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-slate-800 transition hover:bg-slate-50"
+                        >
+                          Download
+                          <span
+                            aria-hidden="true"
+                            className={`text-xs transition-transform ${
+                              downloadOpen ? 'rotate-180' : ''
+                            }`}
+                          >
+                            ▾
+                          </span>
+                        </button>
+
+                        {downloadOpen && (
+                          <div
+                            role="menu"
+                            className="absolute right-0 z-20 mt-2 min-w-[150px] overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                downloadBriefAsPdf(brief)
+                                setDownloadOpen(false)
+                              }}
+                              className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+                            >
+                              PDF
+                            </button>
+
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={async () => {
+                                await downloadBriefAsWord(brief)
+                                setDownloadOpen(false)
+                              }}
+                              className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+                            >
+                              Word (.docx)
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   <textarea
@@ -439,16 +451,79 @@ export default function ResultsPage({ request, onBack }) {
                       onClick={() => copyText(questions.join('\n'))}
                       className="rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
                     >
-                      Copy questions
+                      Copy All
                     </button>
                   </div>
 
-                  {questions.length > 0 ? (
-                    <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-700">
-                      {questions.map((question, index) => (
-                        <li key={`${index}-${question}`}>{question}</li>
-                      ))}
-                    </ol>
+                  {prioritizedQuestions.length > 0 ? (
+                    <div className="mt-3 space-y-4">
+                      {['High', 'Medium'].map((priority) => {
+                        const items = prioritizedQuestions.filter(
+                          (item) => item.priority === priority
+                        )
+
+                        if (items.length === 0) return null
+
+                        return (
+                          <div key={priority}>
+                            <div className="mb-2 flex items-center justify-between">
+                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                {priority} priority
+                              </h3>
+                              <button
+                                type="button"
+                                onClick={() => copyText(items.map((item) => item.question).join('\n'))}
+                                className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                              >
+                                Copy
+                              </button>
+                            </div>
+
+                            <ol className="list-decimal space-y-2 pl-5 text-slate-700">
+                              {items.map((item, index) => (
+                                <li key={`${priority}-${index}-${item.question}`}>
+                                  {item.question}
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
+                        )
+                      })}
+
+                      {prioritizedQuestions.some((item) => item.priority === null) && (
+                        <div>
+                          <div className="mb-2 flex items-center justify-between">
+                            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                              Other questions
+                            </h3>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                copyText(
+                                  prioritizedQuestions
+                                    .filter((item) => item.priority === null)
+                                    .map((item) => item.question)
+                                    .join('\n')
+                                )
+                              }
+                              className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            >
+                              Copy
+                            </button>
+                          </div>
+
+                          <ol className="list-decimal space-y-2 pl-5 text-slate-700">
+                            {prioritizedQuestions
+                              .filter((item) => item.priority === null)
+                              .map((item, index) => (
+                                <li key={`other-${index}-${item.question}`}>
+                                  {item.question}
+                                </li>
+                              ))}
+                          </ol>
+                        </div>
+                      )}
+                    </div>
                   ) : (
                     <p className="mt-3 text-slate-600">
                       No outstanding questions.
@@ -462,15 +537,15 @@ export default function ResultsPage({ request, onBack }) {
                   Checklist
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  {results.filter((item) => item.status === 'Confirmed').length}
+                  {visibleResults.filter((item) => item.status === 'Confirmed').length}
                   {' '}confirmed · {' '}
-                  {results.filter((item) => item.status !== 'Confirmed').length}
+                  {visibleResults.filter((item) => item.status !== 'Confirmed').length}
                   {' '}to be confirmed
                 </p>
 
                 <div className="mt-4 space-y-5">
                   {Object.entries(
-                    results.reduce((groups, item) => {
+                    visibleResults.reduce((groups, item) => {
                       if (!groups[item.category]) groups[item.category] = []
                       groups[item.category].push(item)
                       return groups
@@ -494,18 +569,55 @@ export default function ResultsPage({ request, onBack }) {
                                 <span className="font-medium text-slate-800">
                                   {item.label}
                                 </span>
-                                <span
-                                  className={
-                                    confirmed
-                                      ? 'text-sm font-medium text-green-700'
-                                      : item.status === 'Unclear'
-                                        ? 'text-sm font-medium text-orange-700'
-                                        : 'text-sm font-medium text-slate-500'
-                                  }
-                                >
-                                  {confirmed ? 'Confirmed' : 'To be confirmed'}
-                                  {item.status === 'Unclear' ? ' (Unclear)' : ''}
-                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className={
+                                      confirmed
+                                        ? 'text-sm font-medium text-green-700'
+                                        : item.status === 'Unclear'
+                                          ? 'text-sm font-medium text-orange-700'
+                                          : 'text-sm font-medium text-slate-500'
+                                    }
+                                  >
+                                    {confirmed ? 'Confirmed' : 'To be confirmed'}
+                                    {item.status === 'Unclear' ? ' (Unclear)' : ''}
+                                  </span>
+
+                                  {!confirmed && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const nextVisibleResults = visibleResults.filter(
+                                          (result) => result.slotId !== item.slotId
+                                        )
+
+                                        setRemovedSlotIds((current) => [...current, item.slotId])
+                                        setBrief(buildBrief(nextVisibleResults))
+                                      }}
+                                      aria-label="Remove"
+                                      title="Remove"
+                                      className="rounded-md p-1 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                                    >
+                                      <svg
+                                        viewBox="0 0 16 16"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                      >
+                                        <path d="M2.5 4h11" />
+                                        <path d="M6 4V2.8A.8.8 0 0 1 6.8 2h2.4a.8.8 0 0 1 .8.8V4" />
+                                        <path d="M4 4l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9L12 4" />
+                                        <path d="M6.7 7v4M9.3 7v4" />
+                                      </svg>
+                                    </button>
+                                  )}
+                                </div>
+
+
                               </div>
 
                               {confirmed && (

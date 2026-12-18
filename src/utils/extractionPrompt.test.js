@@ -16,8 +16,11 @@ test("provides all actual slot definitions including purpose", () => {
 test("requires one output record per slot and grouped evidence", () => {
   const prompt = buildExtractionPrompt(slots);
   assert.match(prompt, /Never create two output records with the same slotId/);
-  assert.match(prompt, /ALL evidence belonging to one decision slot inside that slot's evidence array/);
+  assert.match(prompt, /all evidence for one decision slot inside that slot's evidence array/);
   assert.match(prompt, /preserve each conflicting statement as separate evidence/);
+  assert.match(prompt, /A sentence or quote may contain facts for several slots/);
+  assert.match(prompt, /vague adjective affects only the requirement it describes/);
+  assert.match(prompt, /Respect explicit negative statements/);
   assert.match(prompt, /Multiple distinct values for one slot are NOT automatically contradictory/);
   assert.match(prompt, /collection-style slots/);
   assert.match(prompt, /genuinely incompatible values/);
