@@ -1,12 +1,12 @@
 
 /* global process */
 import { readFile } from "node:fs/promises";
+import { MAX_REQUEST_CHARS } from "../shared/requestLimits.js";
 import { buildExtractionPrompt } from "../src/utils/extractionPrompt.js";
 import { checkSlots } from "../src/utils/slotChecker.js";
 import { findVagueWords } from "../src/utils/vagueWordMatcher.js";
 import { extractRuleBasedItems } from "../src/utils/ruleBasedExtractor.js";
 
-const MAX_REQUEST_CHARS = 20000;
 const AI_REQUEST_TIMEOUT_MS = 30000;
 const slotsUrl = new URL("../src/data/decisionSlots.json", import.meta.url);
 
