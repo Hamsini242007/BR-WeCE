@@ -216,3 +216,76 @@ test("falls back when the AI response has no message content", async () => {
   assertValidFallback(res, requestText);
   assert.ok(res.body.items.length > 0);
 });
+test("falls back when the AI request times out", async () => {
+  const requestText = fallbackRequest;
+
+  const res = await invoke({
+    apiKey: "test-key",
+    body: { requestText },
+    fetchImpl: async (_url, options) => {
+      assert.ok(options.signal instanceof AbortSignal);
+      assert.equal(options.signal.aborted, false);
+
+      // Simulate the timeout aborting the provider request.
+      throw new DOMException(
+        "The operation was aborted",
+        "AbortError"
+      );
+    },
+  });
+
+  assertValidFallback(res, requestText);
+  assert.ok(res.body.items.length > 0);
+  assert.match(res.body.warning, /AI extraction failed/);
+});
+test("rejects fabricated AI evidence and never exposes raw model output", async () => {
+  const requestText = "I need a website for my bakery.";
+
+  const fabricatedOutput = {
+    items: [
+      {
+        slotId: "business_name",
+        status: "Confirmed",
+        value: "LOCOPOCO",
+        evidence: [
+          {
+            value: "LOCOPOCO",
+            quote: "My business is called LOCOPOCO.",
+          },
+        ],
+      },
+    ],
+  };
+
+  const res = await invoke({
+    apiKey: "test-key",
+    body: { requestText },
+    fetchImpl: async () => ({
+      ok: true,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify(fabricatedOutput),
+            },
+          },
+        ],
+      }),
+    }),
+  });
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.body.mode, "ai");
+
+  const businessName = res.body.results.find(
+    (item) => item.slotId === "business_name"
+  );
+
+  // Fabricated evidence must not confirm a business name.
+  assert.equal(businessName.status, "Missing");
+  assert.equal(businessName.value, null);
+
+  // The API must not expose the original model output.
+  assert.deepEqual(res.body.items, res.body.results);
+  assert.equal(JSON.stringify(res.body).includes("LOCOPOCO"), false);
+});

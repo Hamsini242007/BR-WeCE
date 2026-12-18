@@ -7,6 +7,7 @@ import { findVagueWords } from "../src/utils/vagueWordMatcher.js";
 import { extractRuleBasedItems } from "../src/utils/ruleBasedExtractor.js";
 
 const MAX_REQUEST_CHARS = 20000;
+const AI_REQUEST_TIMEOUT_MS = 30000;
 const slotsUrl = new URL("../src/data/decisionSlots.json", import.meta.url);
 
 async function loadSlots() {
@@ -107,6 +108,7 @@ export default async function handler(req, res) {
       "https://api.prod.adaptionlabs.ai/api/v1/chat/completions",
       {
         method: "POST",
+        signal: AbortSignal.timeout(AI_REQUEST_TIMEOUT_MS),
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
@@ -164,7 +166,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       mode: "ai",
-      items: parsed.items,
+      items: results,
       results,
       vagueMatches,
     });
