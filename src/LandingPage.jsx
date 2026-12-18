@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 function DappledBackground() {
   const canvasRef = useRef(null)
@@ -150,9 +150,11 @@ function DappledBackground() {
   )
 }
 
-export default function LandingPage({ onSubmit }) {
-  const [request, setRequest] = useState('')
-
+export default function LandingPage({
+  request,
+  onRequestChange,
+  onSubmit,
+}) {
   const handleSubmit = () => {
     if (!request.trim()) {
       alert('Please paste a project request first.')
@@ -192,7 +194,7 @@ export default function LandingPage({ onSubmit }) {
             id="request"
             rows="7"
             value={request}
-            onChange={(event) => setRequest(event.target.value)}
+            onChange={(event) => onRequestChange(event.target.value)}
             className="w-full resize-none rounded-2xl border border-[#2F322F]/15 bg-[#F0F3EE]/60 p-5 text-[#2F322F] outline-none backdrop-blur-sm placeholder:text-[#2F322F]/40 focus:border-[#2F322F]/40"
             placeholder="Example: I need a modern website for my bakery, quickly. It should have a gallery and a contact form."
           />
