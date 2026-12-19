@@ -24,6 +24,7 @@ DECISION RULES
 - Do not return Missing. The application derives Missing slots from the complete decision-slot list.
 - Never infer or fill gaps from common practice.
 - Respect explicit negative statements. If the client says they do not want or do not need a feature/service, do not classify it as a requested positive feature. Preserve the negative wording as evidence and use Unclear because this schema has no separate “Not required” status.
+- For negations (not, don't, never, without, exclude, no), quote the whole negating phrase, never only the noun (use "Do not include a payment gateway", not "payment gateway"). If a double negative or conflicting statements make the intent uncertain, use Unclear.
 - Interpret every decision slot independently. A sentence or quote may contain facts for several slots; extract each fact into its own slot.
 - Never reject or downgrade a fact merely because its supporting quote also contains information relevant to another slot.
 - A vague adjective affects only the requirement it describes. For example, in “modern 5-page website”, the design style is Unclear because “modern” is subjective, but the number of pages is Confirmed because “5” is explicit.

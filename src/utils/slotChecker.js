@@ -17,6 +17,8 @@
  * downgrade an independently extracted value.
  */
 
+import { classifyEvidence } from "./negationGuard.js";
+
 function normalizeForContainment(value) {
   return value
     .normalize("NFKC")
@@ -138,9 +140,45 @@ export function checkSlots({ requestText, extractedItems, slots }) {
         };
       });
 
-    const supportedEvidence = evidence.filter(
+    const rawSupported = evidence.filter(
       (entry) => typeof entry.value === "string" && entry.value.length > 0
     );
+
+    // Negation guard: judge each supported value against the ORIGINAL request.
+    // A negated value is never a requirement; ambiguous ones are never Confirmed.
+    const judged = rawSupported.map((entry) => ({
+      entry,
+      ...classifyEvidence(requestText, entry),
+    }));
+    const widen = (j) =>
+      j.state === "affirmed" || !j.sentence
+        ? j.entry
+        : { ...j.entry, quote: j.sentence, negation: j.state };
+    const affirmedEvidence = judged.filter((j) => j.state === "affirmed").map((j) => j.entry);
+    const negatedJudged = judged.filter((j) => j.state === "negated");
+    const clashes = negatedJudged.some((n) =>
+      affirmedEvidence.some(
+        (a) =>
+          valueExistsInQuote(n.entry.value, a.value) ||
+          valueExistsInQuote(a.value, n.entry.value)
+      )
+    );
+    const supportedEvidence = affirmedEvidence;
+    let negationFlag = null;
+    if (clashes || judged.some((j) => j.state === "mixed")) negationFlag = "contradictory";
+    else if (judged.some((j) => j.state === "double_negative")) negationFlag = "double_negative";
+    else if (negatedJudged.length > 0) negationFlag = "negated";
+
+    if (negationFlag && (supportedEvidence.length === 0 || negationFlag !== "negated")) {
+      // Nothing safely affirmed, or the meaning is ambiguous/contradictory:
+      // keep the client's own sentence as evidence and ask, never confirm.
+      return {
+        ...base,
+        status: "Unclear",
+        negation: negationFlag,
+        evidence: judged.map(widen),
+      };
+    }
 
     if (supportedEvidence.length === 0) {
       return {
@@ -176,6 +214,9 @@ export function checkSlots({ requestText, extractedItems, slots }) {
       // Only show evidence values that passed exact quote/value verification.
       // Null-valued evidence is retained only when no supported value exists.
       evidence: isConfirmed ? supportedEvidence : evidence,
+      ...(negatedJudged.length > 0
+        ? { exclusions: negatedJudged.map((j) => ({ value: j.entry.value, quote: j.sentence })) }
+        : {}),
     };
   });
 }
