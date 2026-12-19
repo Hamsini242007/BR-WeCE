@@ -106,3 +106,8 @@ test("detects additional subjective wording used in client briefs", () => {
     ["premium", "elegant", "minimalistic", "excellent", "flawless", "smoothly", "basic", "readable"]
   );
 });
+
+
+test("detects subjective food/design wording such as tasty", () => {
+  assert.equal(findVagueWords("It should look tasty.")[0].term, "tasty");
+});

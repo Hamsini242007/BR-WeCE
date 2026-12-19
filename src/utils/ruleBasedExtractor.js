@@ -9,6 +9,7 @@
 
 const RULES = {
   business_name: [
+    /\b(?:my|our)\s+business\s*,\s*([A-Z][\p{L}\p{N}.&'-]*(?:\s+(?:&\s+)?[A-Z][\p{L}\p{N}.&'-]*){0,4})(?=\s*,?\s+(?:which|that)\b)/gu,
     /\b(?:my|our|the)\s+(?:business|company|brand|shop|store|restaurant|agency|studio|bakery|clinic|salon|firm)\s+(?:name\s+is|is|called|named)\s+([A-Z][\p{L}\p{N}.'&-]*(?:\s+(?:&\s+)?[A-Z][\p{L}\p{N}.'&-]*){0,4})/gu,
     /\b(?:business|company|brand)\s+name\s*:\s*([A-Z][\p{L}\p{N}.'&-]*(?:\s+(?:&\s+)?[A-Z][\p{L}\p{N}.'&-]*){0,4})/gu,
     /\b(?:business|company|brand)\s+(?:is\s+)?(?:called|named)\s+([A-Z][\p{L}\p{N}.'&-]*(?:\s+(?:&\s+)?[A-Z][\p{L}\p{N}.'&-]*){0,4})/gu,
@@ -17,12 +18,14 @@ const RULES = {
     /\bfor\s+(?:my|our)\s+business,\s*([A-Z][\p{L}\p{N}.'&-]*(?:\s+(?:&\s+)?[A-Z][\p{L}\p{N}.'&-]*){0,4})\b/gu,
   ],
   business_offers: [
-    /\b(a|an)\s+((?:[\p{L}\p{N}-]+\s+){0,3}(?:business|cafe|café|restaurant|shop|store|agency|studio|bakery|clinic|salon|gym))\b/giu,
+    /\bwhich\s+is\s+(?:a|an)\s+((?:vegetarian|vegan|organic|home decor|beauty|fitness|digital|design)\s+)?(restaurant|cafe|café|shop|store|agency|studio|bakery|clinic|salon|gym|business)\b/giu,
+    /\b(a|an)\s+((?!(?:website|web site|site|online)\b)(?:[\p{L}\p{N}-]+\s+){0,2}(?:business|cafe|café|restaurant|shop|store|agency|studio|bakery|clinic|salon|gym))\b/giu,
     /\b(?:we|I)\s+(?:offer|sell|provide)\s+([^.;\n]+)/giu,
     /\b(?:business|company|brand|bakery|shop|store|restaurant|agency|studio)\s+(?:offers?|sells?|provides?)\s+([^.;\n]+)/giu,
     /\bwhich\s+(?:sells?|offers?|provides?)\s+([^.;,\n]+?)(?=\s+in\b|[.;,\n]|$)/giu,
   ],
   target_audience: [
+    /\bpeople\s+who\s+(?:visit|use|buy from|work with)\s+[^.;\n]+?\s+(?:are|is)\s+(?:mainly|mostly|primarily)\s+([\p{L}][\p{L} -]*?)(?=[.;,]|$)/giu,
     /\b(?:for|targeting|aimed at|intended for|designed for)\s+(children|kids|teenagers|students|parents|families|tourists|professionals|businesses|small businesses|freelancers|developers|customers|visitors|[\w -]+ customers)\b/giu,
     /\b(?:target audience|audience)\s*(?:is|:|will be)\s*([^.;\n]+)/giu,
   ],
@@ -34,6 +37,7 @@ const RULES = {
     /\b(?:competitor(?:s)?|inspiration|inspired by|take inspiration from|similar to)\s+(?:is|are|include|from|:)?\s*([^.;\n]+)/giu,
   ],
   primary_goal: [
+    /\b(?:want|need)\s+(?:the\s+)?website\s+to\s+(?:just\s+)?(show\s+(?:the\s+)?(?:menu|dishes|products|services))\b/giu,
     /\b(?:main|primary) goal\s*(?:is|:|should be)\s*([^.;\n]+)/giu,
     /\b(?:the goal is to|aim is to|want to)\s+([^.;\n]+)/giu,
   ],
@@ -68,6 +72,8 @@ const RULES = {
     /\b(?:form with|contact form with)\s+([^.;\n]+)/giu,
   ],
   online_selling_payments: [
+    /\b(?:we\s+)?(?:do not|don't|dont|do\s+not)\s+(?:want|need)\s+(?:any\s+)?(?:online\s+)?payments?\b/giu,
+    /\b(?:no|without)\s+(?:online\s+)?payments?\b/giu,
     /\b(?:online selling|e-commerce|ecommerce|online store|shopping cart|checkout|online payments?|payment gateway|accept payments?)\b/giu,
     /\b(?:payments? via|integrate)\s+(Razorpay|Stripe|PayPal|Paytm)\b/giu,
   ],
@@ -85,6 +91,7 @@ const RULES = {
     /\b(?:multilingual|multiple languages|more than one language)\b/giu,
   ],
   look_and_feel: [
+    /\b(?:should|must)\s+look\s+([\p{L}][\p{L} -]*?)(?=[.;,]|$)/giu,
     /\b(?:look and feel|design style|design should be|style should be)\s*(?:is|:)?\s*([^.;\n]+)/giu,
     /\b((?:modern|simple|beautiful|nice|professional|attractive|creative|stunning|user-friendly|premium|elegant|minimalistic|minimalist|visually appealing)(?:\s*,?\s*(?:and|or)?\s*(?:modern|simple|beautiful|nice|professional|attractive|creative|stunning|user-friendly|premium|elegant|minimalistic|minimalist|visually appealing))*)\s+(?:design|style|look|website)\b/giu,
     /\b(?:a|an)\s+((?:modern|visually stunning|user-friendly|premium|elegant|minimalistic|beautiful|attractive)(?:\s*,?\s*(?:and|or)?\s*(?:modern|visually stunning|user-friendly|premium|elegant|minimalistic|beautiful|attractive))*)\s+(?:e-commerce|website|site)\b/giu,
@@ -109,11 +116,13 @@ const RULES = {
     /\b(?:responsive|mobile[- ]friendly|mobile and desktop|mobile,? tablet(?: and desktop)?|desktop and mobile|work on (?:both )?mobile and desktop)\b/giu,
   ],
   text_supplier: [
+    /\b(?:images?\s+and\s+)?(?:writing|text|content)\s+will\s+be\s+provided\s+by\s+([A-Za-z][\p{L}.'-]*(?:\s+[A-Za-z][\p{L}.'-]*){0,2})\b/giu,
     /\b(?:I|we|client|you)\s+(?:will )?(?:write|provide|supply)\s+(?:the )?(?:(?:website|product) )?(?:text|content|copy|descriptions)\b/giu,
     /\bprovide\s+the product photographs and (product descriptions)\b/giu,
     /\b(?:content|text|copy|descriptions)\s+(?:will be provided by|is supplied by)\s+(me|us|the client|the business)\b/giu,
   ],
   images_video_supplier: [
+    /\bimages?\s+(?:and\s+writing\s+)?will\s+be\s+provided\s+by\s+([A-Za-z][\p{L}.'-]*(?:\s+[A-Za-z][\p{L}.'-]*){0,2})\b/giu,
     /\b(?:I|we|client|you)\s+(?:will )?(?:provide|supply)\s+(?:the )?(?:(?:product|website) )?(?:images|photos|photographs|videos|visuals)\b/giu,
     /\b(?:I|we|client|you)\s+(?:will )?(?:provide|supply)\s+(?:the )?(?:website )?(?:text and )?(?:images|photos|photographs|videos)\b/giu,
     /\b(?:images|photos|photographs|videos)\s+(?:will be provided by|are supplied by)\s+(me|us|the client|the business)\b/giu,
@@ -155,11 +164,13 @@ const RULES = {
     /\b(?:SSL|HTTPS|two[- ]factor authentication|2FA|data encryption|secure login|fast loading|page speed|performance optimisation|performance optimization|under \d+ seconds)\b/giu,
   ],
   budget: [
+    /\b(?:I|we)\s+have\s+(?:an?\s+)?(unlimited|flexible)\s+budget\b/giu,
     /\b(?:budget|cost|price|pay)\s*(?:is|of|:|around|about|up to)?\s*((?:₹|Rs\.?\s?|INR\s?)(?:\d[\d,]*(?:\.\d{1,2})?)|(?:\$|€|£)\s?\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s?(?:rupees|INR|USD|dollars|euros|pounds))\b/giu,
     /\b(?:budget|cost)\s*(?:is|:)?\s*(flexible|not decided|to be discussed|unlimited)\b/giu,
     /\b(?:ideally\s+)?around\s+((?:₹|Rs\.?\s?|INR\s?)(?:\d[\d,]*(?:\.\d{1,2})?)|(?:\$|€|£)\s?\d[\d,]*(?:\.\d{1,2})?)\b/giu,
   ],
   deadline: [
+    /\b(?:before|by)\s+((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4})\b/giu,
     /\b(?:deadline|due date|deliver(?:ed)? by|finish(?:ed)? by|complete by|launch by)\s*(?:is|:|of)?\s*(\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4})\b/giu,
     /\b(?:by|before)\s+(\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4})\b/giu,
   ],
@@ -231,9 +242,38 @@ function collectSlotEvidence(requestText, slotId) {
   const patterns = RULES[slotId] ?? [];
   const evidence = [];
 
-  for (const pattern of patterns) {
-    const isOffersPattern = slotId === "business_offers" && pattern === RULES.business_offers[0];
-    evidence.push(...collectEvidence(requestText, [pattern], isOffersPattern ? 2 : 1));
+  for (const [patternIndex, pattern] of patterns.entries()) {
+    if (slotId === "business_offers" && patternIndex <= 1) {
+      for (const match of requestText.matchAll(pattern)) {
+        const descriptor = patternIndex === 0 ? (match[1] ?? "").trim() : "";
+        const type = (match[2] ?? "").trim();
+        const value = `${descriptor}${type}`.trim();
+        if (value) evidence.push({ value, quote: match[0].trim() });
+      }
+      pattern.lastIndex = 0;
+      continue;
+    }
+
+    for (const entry of collectEvidence(requestText, [pattern])) {
+      // Stop a goal at a contrast/reason clause; keep the complete original
+      // quote so the extracted phrase remains directly auditable.
+      if (slotId === "primary_goal") {
+        const clauseBoundary = /,\s*(?:so|but|because|although)\b/i;
+        entry.value = entry.value.split(clauseBoundary)[0].trim();
+        entry.quote = entry.quote.split(clauseBoundary)[0].trim();
+      }
+
+      // A positive keyword match must not override an explicit exclusion.
+      if (slotId === "online_selling_payments") {
+        const start = Math.max(0, requestText.indexOf(entry.quote) - 45);
+        const context = requestText.slice(start, requestText.indexOf(entry.quote));
+        if (/\b(?:don't|dont|do not|no|without|not)\s+(?:want|need|require|any)?\s*$/i.test(context)) continue;
+        if (/\b(?:don't|dont|do not)\s+(?:want|need)\b/i.test(entry.quote)) {
+          entry.value = entry.quote;
+        }
+      }
+      evidence.push(entry);
+    }
   }
 
   return uniqueEvidence(evidence);
@@ -261,8 +301,9 @@ function buildItem(slotId, evidence) {
   const values = [...new Map(evidence.map((entry) => [entry.value.toLocaleLowerCase(), entry.value])).values()];
   const joinedValues = values.join("; ");
   const isUndecidedBudget = slotId === "budget" && /\b(flexible|not decided|to be discussed|unlimited)\b/i.test(joinedValues);
-  const isVagueDesign = slotId === "look_and_feel" && /\b(modern|simple|beautiful|nice|professional|attractive|creative)\b/i.test(joinedValues);
-  const status = isUndecidedBudget || isVagueDesign ? "Unclear" : "Confirmed";
+  const isVagueDesign = slotId === "look_and_feel" && /\b(modern|simple|beautiful|nice|professional|attractive|creative|tasty)\b/i.test(joinedValues);
+  const isMonthOnlyDeadline = slotId === "deadline" && /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b/i.test(joinedValues);
+  const status = isUndecidedBudget || isVagueDesign || isMonthOnlyDeadline ? "Unclear" : "Confirmed";
 
   return {
     slotId,
