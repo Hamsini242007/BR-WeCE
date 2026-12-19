@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { MAX_REQUEST_CHARS } from '../shared/requestLimits.js'
 
 function DappledBackground() {
@@ -151,9 +151,11 @@ function DappledBackground() {
   )
 }
 
-export default function LandingPage({ onSubmit }) {
-  const [request, setRequest] = useState('')
-
+export default function LandingPage({
+  request,
+  onRequestChange,
+  onSubmit,
+}) {
   const handleSubmit = () => {
     if (!request.trim()) {
       alert('Please paste a project request first.')
@@ -195,7 +197,7 @@ export default function LandingPage({ onSubmit }) {
               rows="7"
               value={request}
               maxLength={MAX_REQUEST_CHARS}
-              onChange={(event) => setRequest(event.target.value)}
+              onChange={(event) => onRequestChange(event.target.value)}
               aria-describedby="request-character-count"
               className="w-full resize-none rounded-2xl border border-[#2F322F]/15 bg-[#F0F3EE]/60 p-5 pb-12 text-[#2F322F] outline-none backdrop-blur-sm placeholder:text-[#2F322F]/40 focus:border-[#2F322F]/40"
               placeholder="Example: I need a modern website for my bakery, quickly. It should have a gallery and a contact form."
