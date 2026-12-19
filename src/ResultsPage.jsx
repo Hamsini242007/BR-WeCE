@@ -346,6 +346,51 @@ function buildBrief(results) {
   return lines.join('\n')
 }
 
+function buildAiPrompt(results) {
+  const confirmed = results.filter(
+    (item) => item.status === 'Confirmed'
+  )
+
+  if (confirmed.length === 0) {
+    return 'No confirmed requirements are available to generate an AI development prompt.'
+  }
+
+  const grouped = new Map()
+
+  for (const item of confirmed) {
+    if (!grouped.has(item.category)) {
+      grouped.set(item.category, [])
+    }
+
+    grouped.get(item.category).push(item)
+  }
+
+  const requirements = [...grouped.entries()]
+    .map(([category, items]) => {
+      const lines = [`${category}:`]
+
+      for (const item of items) {
+        lines.push(`- ${item.label}: ${item.value}`)
+      }
+
+      return lines.join('\n')
+    })
+    .join('\n\n')
+
+  return `You are a web development assistant.
+
+Build a website based ONLY on the following confirmed project requirements.
+
+${requirements}
+
+Instructions:
+- Use only the confirmed requirements listed above.
+- Do not invent or assume missing requirements.
+- Do not add features that are not specified.
+- If an implementation detail is not provided, choose a reasonable technical implementation without presenting it as a client requirement.
+- Produce a clear, structured development plan and implementation prompt for building the website.`
+}
+
 export default function ResultsPage({ request, onBack }) {
   const [analysis, setAnalysis] = useState(null)
   const [brief, setBrief] = useState('')
@@ -353,6 +398,7 @@ export default function ResultsPage({ request, onBack }) {
   const [error, setError] = useState('')
   const [removedSlotIds, setRemovedSlotIds] = useState([])
   const [downloadOpen, setDownloadOpen] = useState(false)
+  const [aiPrompt, setAiPrompt] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -702,6 +748,32 @@ export default function ResultsPage({ request, onBack }) {
                     </p>
                   )}
                 </section>
+                <div className="ai-prompt-section">
+                  <button
+                    type="button"
+                    className="ai-prompt-button"
+                    onClick={() => setAiPrompt(buildAiPrompt(visibleResults))}
+                  >
+                    <em>Generate AI Prompt to Build</em>
+                  </button>
+
+                  {aiPrompt && (
+                    <div className="ai-prompt-box">
+                      <div className="ai-prompt-header">
+                        <strong>AI Development Prompt</strong>
+
+                        <button
+                          type="button"
+                          onClick={() => copyText(aiPrompt)}
+                        >
+                          Copy
+                        </button>
+                      </div>
+
+                      <pre className="ai-prompt-text">{aiPrompt}</pre>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <section className="rounded-2xl border border-slate-200 bg-white/85 p-6 shadow-sm backdrop-blur-md">
