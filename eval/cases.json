@@ -789,5 +789,69 @@
     "expected": {
       "colour_palette": "Missing"
     }
+  },
+  {
+    "id": "negation-direct",
+    "requestText": "Build a bakery website with a gallery. Do not include a payment gateway.",
+    "modelItems": [
+      {
+        "slotId": "key_features",
+        "status": "Confirmed",
+        "value": "gallery",
+        "evidence": [
+          {
+            "value": "gallery",
+            "quote": "gallery"
+          }
+        ]
+      },
+      {
+        "slotId": "online_selling_payments",
+        "status": "Confirmed",
+        "value": "payment gateway",
+        "evidence": [
+          {
+            "value": "payment gateway",
+            "quote": "payment gateway"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "key_features": "Confirmed",
+      "online_selling_payments": "Unclear"
+    }
+  },
+  {
+    "id": "negation-double-and-contradiction",
+    "requestText": "We can't live without a contact form. Include a blog. Actually, do not include a blog.",
+    "modelItems": [
+      {
+        "slotId": "contact_form",
+        "status": "Confirmed",
+        "value": "contact form",
+        "evidence": [
+          {
+            "value": "contact form",
+            "quote": "contact form"
+          }
+        ]
+      },
+      {
+        "slotId": "key_features",
+        "status": "Confirmed",
+        "value": "blog",
+        "evidence": [
+          {
+            "value": "blog",
+            "quote": "Include a blog"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "contact_form": "Unclear",
+      "key_features": "Unclear"
+    }
   }
 ]
