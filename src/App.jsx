@@ -21,7 +21,13 @@ function App() {
     )
   }
 
-  return <LandingPage onSubmit={handleSubmit} />
+  return (
+    <LandingPage
+      request={request}
+      onRequestChange={setRequest}
+      onSubmit={handleSubmit}
+    />
+  )
 }
 
 export default App

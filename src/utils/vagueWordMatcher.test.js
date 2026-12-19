@@ -94,3 +94,20 @@ test("does not flag concrete requirements merely because they are specific", () 
     []
   );
 });
+
+
+test("detects additional subjective wording used in client briefs", () => {
+  const result = findVagueWords(
+    "Use a premium, elegant and minimalistic design with excellent performance and a flawless user experience. Make it work smoothly with basic SEO and readable typography."
+  );
+
+  assert.deepEqual(
+    result.map((item) => item.term),
+    ["premium", "elegant", "minimalistic", "excellent", "flawless", "smoothly", "basic", "readable"]
+  );
+});
+
+
+test("detects subjective food/design wording such as tasty", () => {
+  assert.equal(findVagueWords("It should look tasty.")[0].term, "tasty");
+});

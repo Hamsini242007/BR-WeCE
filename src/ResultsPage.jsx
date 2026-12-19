@@ -1,4 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
+import {
+  downloadBriefAsPdf,
+  downloadBriefAsWord,
+} from './utils/exportBrief'
+
+import { getHighlightedRequest } from './utils/requestHighlighter.js'
 
 function FlowingLinesBackground() {
   const canvasRef = useRef(null)
@@ -122,10 +128,158 @@ function FlowingLinesBackground() {
   return <canvas ref={canvasRef} className="contour-bg" aria-hidden="true" />
 }
 
+const briefSentenceTemplates = {
+  business_name: (value) =>
+    `The business is called ${value}.`,
+
+  business_offers: (value) =>
+    `The business offers ${value}.`,
+
+  target_audience: (value) =>
+    `The primary target audience is ${value}.`,
+
+  location_market: (value) =>
+    `The website will target the ${value} market.`,
+
+  primary_goal: (value) =>
+    `The primary goal of the website is ${value}.`,
+
+  secondary_goals: (value) =>
+    `The website also aims to ${value}.`,
+
+  success_measurement: (value) =>
+    `Success will be measured by ${value}.`,
+
+  main_call_to_action: (value) =>
+    `The main call to action will be ${value}.`,
+
+  number_of_pages: (value) =>
+    `The website will contain ${value}.`,
+
+  page_list: (value) =>
+    `The planned pages are ${value}.`,
+
+  key_features: (value) =>
+    `The website should include ${value}.`,
+
+  contact_form: (value) =>
+    `Visitors should be able to use a ${value}.`,
+
+  online_selling_payments: (value) =>
+    `Online selling and payment requirements are ${value}.`,
+
+  content_management: (value) =>
+    `The website should use ${value} for content management.`,
+
+  integrations: (value) =>
+    `The website should integrate with ${value}.`,
+
+  multiple_languages: (value) =>
+    `The website should support ${value}.`,
+
+  look_and_feel: (value) =>
+    `The website should have a ${value} visual style.`,
+
+  colour_palette: (value) =>
+    `The preferred colour palette is ${value}.`,
+
+  fonts: (value) =>
+    `The preferred fonts are ${value}.`,
+
+  logo_brand_assets: (value) =>
+    `The client will provide ${value}.`,
+
+  reference_websites: (value) =>
+    `The design should take inspiration from ${value}.`,
+
+  competitors_inspiration: (value) =>
+    `Competitor or inspiration references include ${value}.`,
+
+  mobile_tablet_support: (value) =>
+    `The website should support ${value}.`,
+
+  text_supplier: (value) =>
+    `Website text will be supplied by ${value}.`,
+
+  images_video_supplier: (value) =>
+    `Images and videos will be supplied by ${value}.`,
+
+  copywriting: (value) =>
+    `Copywriting requirements are ${value}.`,
+
+  content_ready_date: (value) =>
+    `The content is expected to be ready by ${value}.`,
+
+  legal_pages: (value) =>
+    `The required legal pages are ${value}.`,
+
+  platform_tech_stack: (value) =>
+    `The website will use ${value}.`,
+
+  domain_name: (value) =>
+    `The domain name will be ${value}.`,
+
+  hosting: (value) =>
+    `The website will be hosted on ${value}.`,
+
+  seo: (value) =>
+    `SEO requirements include ${value}.`,
+
+  analytics: (value) =>
+    `Analytics requirements include ${value}.`,
+
+  accessibility_browser_support: (value) =>
+    `Accessibility and browser support requirements are ${value}.`,
+
+  security_performance: (value) =>
+    `Security and performance requirements include ${value}.`,
+
+  budget: (value) =>
+    `The project budget is ${value}.`,
+
+  deadline: (value) =>
+    `The project should be completed by ${value}.`,
+
+  milestones: (value) =>
+    `The project milestones are ${value}.`,
+
+  rush_priority: (value) =>
+    `The project has the following priority requirements: ${value}.`,
+
+  main_contact: (value) =>
+    `The main project contact will be ${value}.`,
+
+  communication_channel: (value) =>
+    `Project communication will take place through ${value}.`,
+
+  revision_rounds: (value) =>
+    `The project includes ${value}.`,
+
+  payment_terms: (value) =>
+    `The payment terms are ${value}.`,
+
+  approval_process: (value) =>
+    `The approval process is ${value}.`,
+
+  definition_of_done: (value) =>
+    `The project will be considered complete when ${value}.`,
+
+  post_launch_support: (value) =>
+    `Post-launch support will include ${value}.`,
+
+  ownership_handover: (value) =>
+    `Ownership and handover requirements are ${value}.`,
+}
+
 
 function buildBrief(results) {
-  const confirmed = results.filter((item) => item.status === 'Confirmed')
-  const open = results.filter((item) => item.status !== 'Confirmed')
+  const confirmed = results.filter(
+    (item) => item.status === 'Confirmed'
+  )
+
+  const open = results.filter(
+    (item) => item.status !== 'Confirmed'
+  )
 
   const grouped = new Map()
 
@@ -133,110 +287,108 @@ function buildBrief(results) {
     if (!grouped.has(item.category)) {
       grouped.set(item.category, [])
     }
+
     grouped.get(item.category).push(item)
   }
 
   const lines = [
-    'BRIEFREADY — DRAFT PROJECT BRIEF',
-    '',
-    'CONFIRMED REQUIREMENTS',
+    'BRIEFREADY — PROJECT BRIEF',
     '',
   ]
 
+  // CONFIRMED REQUIREMENTS
   if (grouped.size === 0) {
-    lines.push('No requirements are confirmed yet.')
+    lines.push(
+      'No project requirements have been confirmed yet.',
+      ''
+    )
   } else {
     for (const [category, items] of grouped) {
-      lines.push(category)
+      lines.push(`${category}:`)
+
       for (const item of items) {
-        lines.push(`- ${item.label}: ${item.value}`)
+        const template =
+          briefSentenceTemplates[item.slotId]
+
+        if (template) {
+          lines.push(template(item.value))
+        } else {
+          // Safe fallback for any future slot
+          lines.push(`${item.label}: ${item.value}`)
+        }
       }
+
       lines.push('')
     }
   }
 
-  lines.push('TO BE CONFIRMED', '')
+  // TO BE CONFIRMED
+  lines.push('TO BE CONFIRMED')
+  lines.push('')
 
   if (open.length === 0) {
-    lines.push('None')
+    lines.push(
+      'All project requirements have been confirmed.'
+    )
   } else {
+    lines.push(
+      'The following project details still need to be confirmed:',
+      ''
+    )
+
     for (const item of open) {
-      lines.push(`- ${item.label}: To be confirmed`)
+      lines.push(
+        `- ${item.label}`
+      )
     }
   }
 
   return lines.join('\n')
 }
 
-function getHighlightedRequest(request, results, vagueMatches) {
-  const matches = []
+function buildAiPrompt(results) {
+  const confirmed = results.filter(
+    (item) => item.status === 'Confirmed'
+  )
 
-  for (const item of results) {
-    for (const evidence of item.evidence || []) {
-      if (!evidence.quote) continue
+  if (confirmed.length === 0) {
+    return 'No confirmed requirements are available to generate an AI development prompt.'
+  }
 
-      let from = 0
-      while (from < request.length) {
-        const start = request.indexOf(evidence.quote, from)
-        if (start === -1) break
+  const grouped = new Map()
 
-        matches.push({
-          start,
-          end: start + evidence.quote.length,
-          status: item.status,
-        })
+  for (const item of confirmed) {
+    if (!grouped.has(item.category)) {
+      grouped.set(item.category, [])
+    }
 
-        from = start + Math.max(evidence.quote.length, 1)
+    grouped.get(item.category).push(item)
+  }
+
+  const requirements = [...grouped.entries()]
+    .map(([category, items]) => {
+      const lines = [`${category}:`]
+
+      for (const item of items) {
+        lines.push(`- ${item.label}: ${item.value}`)
       }
-    }
-  }
 
-  for (const match of vagueMatches || []) {
-    if (
-      Number.isInteger(match.start) &&
-      Number.isInteger(match.end) &&
-      match.start >= 0 &&
-      match.end <= request.length &&
-      match.end > match.start
-    ) {
-      matches.push({
-        start: match.start,
-        end: match.end,
-        status: 'Vague',
-      })
-    }
-  }
+      return lines.join('\n')
+    })
+    .join('\n\n')
 
-  const boundaries = new Set([0, request.length])
-  for (const match of matches) {
-    boundaries.add(match.start)
-    boundaries.add(match.end)
-  }
+  return `You are a web development assistant.
 
-  const points = [...boundaries].sort((a, b) => a - b)
+Build a website based ONLY on the following confirmed project requirements.
 
-  return points.slice(0, -1).map((start, index) => {
-    const end = points[index + 1]
-    const active = matches.filter(
-      (match) => match.start < end && match.end > start
-    )
+${requirements}
 
-    let status = null
-
-    if (active.some((match) => match.status === 'Vague')) {
-      status = 'Vague'
-    } else if (active.some((match) => match.status === 'Unclear')) {
-      status = 'Unclear'
-    } else if (active.some((match) => match.status === 'Confirmed')) {
-      status = 'Confirmed'
-    }
-
-    return {
-      text: request.slice(start, end),
-      status,
-      key: `${start}-${end}`,
-    }
-  })
+Instructions:
+- Use only the confirmed requirements listed above.
+- Do not invent or assume missing requirements.
+- Do not add features that are not specified.
+- If an implementation detail is not provided, choose a reasonable technical implementation without presenting it as a client requirement.
+- Produce a clear, structured development plan and implementation prompt for building the website.`
 }
 
 export default function ResultsPage({ request, onBack }) {
@@ -244,6 +396,9 @@ export default function ResultsPage({ request, onBack }) {
   const [brief, setBrief] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [removedSlotIds, setRemovedSlotIds] = useState([])
+  const [downloadOpen, setDownloadOpen] = useState(false)
+  const [aiPrompt, setAiPrompt] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -300,12 +455,33 @@ export default function ResultsPage({ request, onBack }) {
   }
 
   const results = analysis?.results || []
-  const questions = results
-    .filter((item) => item.status !== 'Confirmed')
-    .map((item) => item.question)
+
+  const visibleResults = results.filter(
+    (item) => !removedSlotIds.includes(item.slotId)
+  )
+
+  const questionItems = visibleResults
+  .filter((item) => item.status !== 'Confirmed' && item.question)
+  .map((item) => ({
+    question: item.question,
+    priority:
+      item.priority === 'High'
+        ? 'High'
+        : item.priority === 'Medium'
+          ? 'Medium'
+          : null,
+  }))
+
+  const prioritizedQuestions = [
+    ...questionItems.filter((item) => item.priority === 'High'),
+    ...questionItems.filter((item) => item.priority === 'Medium'),
+    ...questionItems.filter((item) => item.priority === null),
+  ]
+
+  const questions = prioritizedQuestions.map((item) => item.question)
 
   const highlightedRequest = analysis
-    ? getHighlightedRequest(request, results, analysis.vagueMatches)
+    ? getHighlightedRequest(request, results)
     : []
 
   return (
@@ -409,13 +585,67 @@ export default function ResultsPage({ request, onBack }) {
                     <h2 className="text-lg font-semibold text-slate-900">
                       Draft brief
                     </h2>
-                    <button
-                      type="button"
-                      onClick={() => copyText(brief)}
-                      className="rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
-                    >
-                      Copy
-                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => copyText(brief)}
+                        className="rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
+                      >
+                        Copy
+                      </button>
+
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onClick={() => setDownloadOpen((open) => !open)}
+                          aria-expanded={downloadOpen}
+                          aria-haspopup="menu"
+                          className="flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-slate-800 transition hover:bg-slate-50"
+                        >
+                          Download
+                          <span
+                            aria-hidden="true"
+                            className={`text-xs transition-transform ${
+                              downloadOpen ? 'rotate-180' : ''
+                            }`}
+                          >
+                            ▾
+                          </span>
+                        </button>
+
+                        {downloadOpen && (
+                          <div
+                            role="menu"
+                            className="absolute right-0 z-20 mt-2 min-w-[150px] overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                downloadBriefAsPdf(brief)
+                                setDownloadOpen(false)
+                              }}
+                              className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+                            >
+                              PDF
+                            </button>
+
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={async () => {
+                                await downloadBriefAsWord(brief)
+                                setDownloadOpen(false)
+                              }}
+                              className="block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+                            >
+                              Word (.docx)
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   <textarea
@@ -439,22 +669,111 @@ export default function ResultsPage({ request, onBack }) {
                       onClick={() => copyText(questions.join('\n'))}
                       className="rounded-xl bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
                     >
-                      Copy questions
+                      Copy All
                     </button>
                   </div>
 
-                  {questions.length > 0 ? (
-                    <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-700">
-                      {questions.map((question, index) => (
-                        <li key={`${index}-${question}`}>{question}</li>
-                      ))}
-                    </ol>
+                  {prioritizedQuestions.length > 0 ? (
+                    <div className="mt-3 space-y-4">
+                      {['High', 'Medium'].map((priority) => {
+                        const items = prioritizedQuestions.filter(
+                          (item) => item.priority === priority
+                        )
+
+                        if (items.length === 0) return null
+
+                        return (
+                          <div key={priority}>
+                            <div className="mb-2 flex items-center justify-between">
+                              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                                {priority} priority
+                              </h3>
+                              <button
+                                type="button"
+                                onClick={() => copyText(items.map((item) => item.question).join('\n'))}
+                                className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                              >
+                                Copy
+                              </button>
+                            </div>
+
+                            <ol className="list-decimal space-y-2 pl-5 text-slate-700">
+                              {items.map((item, index) => (
+                                <li key={`${priority}-${index}-${item.question}`}>
+                                  {item.question}
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
+                        )
+                      })}
+
+                      {prioritizedQuestions.some((item) => item.priority === null) && (
+                        <div>
+                          <div className="mb-2 flex items-center justify-between">
+                            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                              Other questions
+                            </h3>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                copyText(
+                                  prioritizedQuestions
+                                    .filter((item) => item.priority === null)
+                                    .map((item) => item.question)
+                                    .join('\n')
+                                )
+                              }
+                              className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            >
+                              Copy
+                            </button>
+                          </div>
+
+                          <ol className="list-decimal space-y-2 pl-5 text-slate-700">
+                            {prioritizedQuestions
+                              .filter((item) => item.priority === null)
+                              .map((item, index) => (
+                                <li key={`other-${index}-${item.question}`}>
+                                  {item.question}
+                                </li>
+                              ))}
+                          </ol>
+                        </div>
+                      )}
+                    </div>
                   ) : (
                     <p className="mt-3 text-slate-600">
                       No outstanding questions.
                     </p>
                   )}
                 </section>
+                <div className="ai-prompt-section">
+                  <button
+                    type="button"
+                    className="ai-prompt-button"
+                    onClick={() => setAiPrompt(buildAiPrompt(visibleResults))}
+                  >
+                    <em>Generate AI Prompt to Build</em>
+                  </button>
+
+                  {aiPrompt && (
+                    <div className="ai-prompt-box">
+                      <div className="ai-prompt-header">
+                        <strong>AI Development Prompt</strong>
+
+                        <button
+                          type="button"
+                          onClick={() => copyText(aiPrompt)}
+                        >
+                          Copy
+                        </button>
+                      </div>
+
+                      <pre className="ai-prompt-text">{aiPrompt}</pre>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <section className="rounded-2xl border border-slate-200 bg-white/85 p-6 shadow-sm backdrop-blur-md">
@@ -462,15 +781,15 @@ export default function ResultsPage({ request, onBack }) {
                   Checklist
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  {results.filter((item) => item.status === 'Confirmed').length}
+                  {visibleResults.filter((item) => item.status === 'Confirmed').length}
                   {' '}confirmed · {' '}
-                  {results.filter((item) => item.status !== 'Confirmed').length}
+                  {visibleResults.filter((item) => item.status !== 'Confirmed').length}
                   {' '}to be confirmed
                 </p>
 
                 <div className="mt-4 space-y-5">
                   {Object.entries(
-                    results.reduce((groups, item) => {
+                    visibleResults.reduce((groups, item) => {
                       if (!groups[item.category]) groups[item.category] = []
                       groups[item.category].push(item)
                       return groups
@@ -494,18 +813,55 @@ export default function ResultsPage({ request, onBack }) {
                                 <span className="font-medium text-slate-800">
                                   {item.label}
                                 </span>
-                                <span
-                                  className={
-                                    confirmed
-                                      ? 'text-sm font-medium text-green-700'
-                                      : item.status === 'Unclear'
-                                        ? 'text-sm font-medium text-orange-700'
-                                        : 'text-sm font-medium text-slate-500'
-                                  }
-                                >
-                                  {confirmed ? 'Confirmed' : 'To be confirmed'}
-                                  {item.status === 'Unclear' ? ' (Unclear)' : ''}
-                                </span>
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className={
+                                      confirmed
+                                        ? 'text-sm font-medium text-green-700'
+                                        : item.status === 'Unclear'
+                                          ? 'text-sm font-medium text-orange-700'
+                                          : 'text-sm font-medium text-slate-500'
+                                    }
+                                  >
+                                    {confirmed ? 'Confirmed' : 'To be confirmed'}
+                                    {item.status === 'Unclear' ? ' (Unclear)' : ''}
+                                  </span>
+
+                                  {!confirmed && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const nextVisibleResults = visibleResults.filter(
+                                          (result) => result.slotId !== item.slotId
+                                        )
+
+                                        setRemovedSlotIds((current) => [...current, item.slotId])
+                                        setBrief(buildBrief(nextVisibleResults))
+                                      }}
+                                      aria-label="Remove"
+                                      title="Remove"
+                                      className="rounded-md p-1 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                                    >
+                                      <svg
+                                        viewBox="0 0 16 16"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.5"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        className="h-4 w-4"
+                                        aria-hidden="true"
+                                      >
+                                        <path d="M2.5 4h11" />
+                                        <path d="M6 4V2.8A.8.8 0 0 1 6.8 2h2.4a.8.8 0 0 1 .8.8V4" />
+                                        <path d="M4 4l.7 9a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9L12 4" />
+                                        <path d="M6.7 7v4M9.3 7v4" />
+                                      </svg>
+                                    </button>
+                                  )}
+                                </div>
+
+
                               </div>
 
                               {confirmed && (

@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
+import { MAX_REQUEST_CHARS } from '../shared/requestLimits.js'
 
 function DappledBackground() {
   const canvasRef = useRef(null)
@@ -150,9 +151,11 @@ function DappledBackground() {
   )
 }
 
-export default function LandingPage({ onSubmit }) {
-  const [request, setRequest] = useState('')
-
+export default function LandingPage({
+  request,
+  onRequestChange,
+  onSubmit,
+}) {
   const handleSubmit = () => {
     if (!request.trim()) {
       alert('Please paste a project request first.')
@@ -188,14 +191,29 @@ export default function LandingPage({ onSubmit }) {
             Paste your client's project request here.
           </label>
 
-          <textarea
-            id="request"
-            rows="7"
-            value={request}
-            onChange={(event) => setRequest(event.target.value)}
-            className="w-full resize-none rounded-2xl border border-[#2F322F]/15 bg-[#F0F3EE]/60 p-5 text-[#2F322F] outline-none backdrop-blur-sm placeholder:text-[#2F322F]/40 focus:border-[#2F322F]/40"
-            placeholder="Example: I need a modern website for my bakery, quickly. It should have a gallery and a contact form."
-          />
+          <div className="relative">
+            <textarea
+              id="request"
+              rows="7"
+              value={request}
+              maxLength={MAX_REQUEST_CHARS}
+              onChange={(event) => onRequestChange(event.target.value)}
+              aria-describedby="request-character-count"
+              className="w-full resize-none rounded-2xl border border-[#2F322F]/15 bg-[#F0F3EE]/60 p-5 pb-12 text-[#2F322F] outline-none backdrop-blur-sm placeholder:text-[#2F322F]/40 focus:border-[#2F322F]/40"
+              placeholder="Example: I need a modern website for my bakery, quickly. It should have a gallery and a contact form."
+            />
+            <span
+              id="request-character-count"
+              aria-live="polite"
+              className={`pointer-events-none absolute bottom-5 right-5 text-sm tabular-nums ${
+                request.length >= MAX_REQUEST_CHARS
+                  ? 'font-semibold text-red-600'
+                  : 'text-[#2F322F]/55'
+              }`}
+            >
+              {request.length}/{MAX_REQUEST_CHARS}
+            </span>
+          </div>
 
           <div className="mt-5 flex items-center justify-between">
             <span className="text-xs text-[#2F322F]/55">

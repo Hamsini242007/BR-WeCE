@@ -1,0 +1,857 @@
+[
+  {
+    "id": "cafe-clean",
+    "requestText": "Build a responsive website for GreenLeaf Cafe, a vegetarian cafe in Manipal. Use React for the frontend. The deadline is 20 January 2027. The budget is ₹15,000.",
+    "modelItems": [
+      {
+        "slotId": "business_name",
+        "status": "Confirmed",
+        "value": "GreenLeaf Cafe",
+        "evidence": [
+          {
+            "value": "GreenLeaf Cafe",
+            "quote": "GreenLeaf Cafe"
+          }
+        ]
+      },
+      {
+        "slotId": "location_market",
+        "status": "Confirmed",
+        "value": "Manipal",
+        "evidence": [
+          {
+            "value": "Manipal",
+            "quote": "in Manipal"
+          }
+        ]
+      },
+      {
+        "slotId": "platform_tech_stack",
+        "status": "Confirmed",
+        "value": "React",
+        "evidence": [
+          {
+            "value": "React",
+            "quote": "Use React for the frontend."
+          }
+        ]
+      },
+      {
+        "slotId": "deadline",
+        "status": "Confirmed",
+        "value": "20 January 2027",
+        "evidence": [
+          {
+            "value": "20 January 2027",
+            "quote": "The deadline is 20 January 2027."
+          }
+        ]
+      },
+      {
+        "slotId": "budget",
+        "status": "Confirmed",
+        "value": "₹15,000",
+        "evidence": [
+          {
+            "value": "₹15,000",
+            "quote": "The budget is ₹15,000."
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "business_name": "Confirmed",
+      "location_market": "Confirmed",
+      "platform_tech_stack": "Confirmed",
+      "deadline": "Confirmed",
+      "budget": "Confirmed"
+    }
+  },
+  {
+    "id": "cafe-vague-sentence-spaced",
+    "requestText": "Build a responsive website for GreenLeaf Cafe, a vegetarian cafe in Manipal. Make it look beautiful. Use React for the frontend. The deadline is 20 January 2027. The budget is ₹15,000.",
+    "modelItems": [
+      {
+        "slotId": "business_name",
+        "status": "Confirmed",
+        "value": "GreenLeaf Cafe",
+        "evidence": [
+          {
+            "value": "GreenLeaf Cafe",
+            "quote": "GreenLeaf Cafe"
+          }
+        ]
+      },
+      {
+        "slotId": "location_market",
+        "status": "Confirmed",
+        "value": "Manipal",
+        "evidence": [
+          {
+            "value": "Manipal",
+            "quote": "in Manipal"
+          }
+        ]
+      },
+      {
+        "slotId": "platform_tech_stack",
+        "status": "Confirmed",
+        "value": "React",
+        "evidence": [
+          {
+            "value": "React",
+            "quote": "Use React for the frontend."
+          }
+        ]
+      },
+      {
+        "slotId": "deadline",
+        "status": "Confirmed",
+        "value": "20 January 2027",
+        "evidence": [
+          {
+            "value": "20 January 2027",
+            "quote": "The deadline is 20 January 2027."
+          }
+        ]
+      },
+      {
+        "slotId": "budget",
+        "status": "Confirmed",
+        "value": "₹15,000",
+        "evidence": [
+          {
+            "value": "₹15,000",
+            "quote": "The budget is ₹15,000."
+          }
+        ]
+      },
+      {
+        "slotId": "look_and_feel",
+        "status": "Unclear",
+        "value": "beautiful",
+        "evidence": [
+          {
+            "value": "beautiful",
+            "quote": "Make it look beautiful."
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "business_name": "Confirmed",
+      "location_market": "Confirmed",
+      "platform_tech_stack": "Confirmed",
+      "deadline": "Confirmed",
+      "budget": "Confirmed",
+      "look_and_feel": "Unclear"
+    }
+  },
+  {
+    "id": "cafe-vague-sentence-unspaced",
+    "requestText": "Build a responsive website for GreenLeaf Cafe, a vegetarian cafe in Manipal.Make it look beautiful.Use React for the frontend.The deadline is 20 January 2027.The budget is ₹15,000.",
+    "modelItems": [
+      {
+        "slotId": "business_name",
+        "status": "Confirmed",
+        "value": "GreenLeaf Cafe",
+        "evidence": [
+          {
+            "value": "GreenLeaf Cafe",
+            "quote": "GreenLeaf Cafe"
+          }
+        ]
+      },
+      {
+        "slotId": "location_market",
+        "status": "Confirmed",
+        "value": "Manipal",
+        "evidence": [
+          {
+            "value": "Manipal",
+            "quote": "in Manipal"
+          }
+        ]
+      },
+      {
+        "slotId": "platform_tech_stack",
+        "status": "Confirmed",
+        "value": "React",
+        "evidence": [
+          {
+            "value": "React",
+            "quote": "Use React for the frontend."
+          }
+        ]
+      },
+      {
+        "slotId": "deadline",
+        "status": "Confirmed",
+        "value": "20 January 2027",
+        "evidence": [
+          {
+            "value": "20 January 2027",
+            "quote": "The deadline is 20 January 2027."
+          }
+        ]
+      },
+      {
+        "slotId": "budget",
+        "status": "Confirmed",
+        "value": "₹15,000",
+        "evidence": [
+          {
+            "value": "₹15,000",
+            "quote": "The budget is ₹15,000."
+          }
+        ]
+      },
+      {
+        "slotId": "look_and_feel",
+        "status": "Unclear",
+        "value": "beautiful",
+        "evidence": [
+          {
+            "value": "beautiful",
+            "quote": "Make it look beautiful."
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "business_name": "Confirmed",
+      "location_market": "Confirmed",
+      "platform_tech_stack": "Confirmed",
+      "deadline": "Confirmed",
+      "budget": "Confirmed",
+      "look_and_feel": "Unclear"
+    }
+  },
+  {
+    "id": "vague-same-sentence",
+    "requestText": "I need a modern website for GreenLeaf Cafe, a vegetarian cafe in Manipal.",
+    "modelItems": [
+      {
+        "slotId": "business_name",
+        "status": "Confirmed",
+        "value": "GreenLeaf Cafe",
+        "evidence": [
+          {
+            "value": "GreenLeaf Cafe",
+            "quote": "GreenLeaf Cafe"
+          }
+        ]
+      },
+      {
+        "slotId": "location_market",
+        "status": "Confirmed",
+        "value": "Manipal",
+        "evidence": [
+          {
+            "value": "Manipal",
+            "quote": "in Manipal"
+          }
+        ]
+      },
+      {
+        "slotId": "look_and_feel",
+        "status": "Unclear",
+        "value": "modern",
+        "evidence": [
+          {
+            "value": "modern",
+            "quote": "a modern website"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "business_name": "Confirmed",
+      "location_market": "Confirmed",
+      "look_and_feel": "Unclear"
+    }
+  },
+  {
+    "id": "showroom-short",
+    "requestText": "I need a website for my cycle showroom. I need it by December 2026. I can bare upto 20000 expenditure. My showroom is locopocotada.",
+    "modelItems": [
+      {
+        "slotId": "business_name",
+        "status": "Confirmed",
+        "value": "locopocotada",
+        "evidence": [
+          {
+            "value": "locopocotada",
+            "quote": "My showroom is locopocotada"
+          }
+        ]
+      },
+      {
+        "slotId": "business_offers",
+        "status": "Confirmed",
+        "value": "cycle showroom",
+        "evidence": [
+          {
+            "value": "cycle showroom",
+            "quote": "my cycle showroom"
+          }
+        ]
+      },
+      {
+        "slotId": "budget",
+        "status": "Confirmed",
+        "value": "20000",
+        "evidence": [
+          {
+            "value": "20000",
+            "quote": "I can bare upto 20000 expenditure"
+          }
+        ]
+      },
+      {
+        "slotId": "deadline",
+        "status": "Confirmed",
+        "value": "December 2026",
+        "evidence": [
+          {
+            "value": "December 2026",
+            "quote": "I need it by December 2026"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "business_name": "Confirmed",
+      "business_offers": "Confirmed",
+      "budget": "Confirmed",
+      "deadline": "Confirmed",
+      "target_audience": "Missing"
+    }
+  },
+  {
+    "id": "showroom-long",
+    "requestText": "I need a modern website that promotes cycles of my showroom. I will provide all required images of cycles and interiors of my showroom. I can vary my budget up to 20000, but I need the website by 25th December. My showroom name is Locopocatada, and my name is Marl BVC",
+    "modelItems": [
+      {
+        "slotId": "business_name",
+        "status": "Confirmed",
+        "value": "Locopocatada",
+        "evidence": [
+          {
+            "value": "Locopocatada",
+            "quote": "My showroom name is Locopocatada"
+          }
+        ]
+      },
+      {
+        "slotId": "business_offers",
+        "status": "Confirmed",
+        "value": "cycles",
+        "evidence": [
+          {
+            "value": "cycles",
+            "quote": "promotes cycles of my showroom"
+          }
+        ]
+      },
+      {
+        "slotId": "primary_goal",
+        "status": "Confirmed",
+        "value": "promotes cycles",
+        "evidence": [
+          {
+            "value": "promotes cycles",
+            "quote": "promotes cycles of my showroom"
+          }
+        ]
+      },
+      {
+        "slotId": "images_video_supplier",
+        "status": "Confirmed",
+        "value": "I will provide",
+        "evidence": [
+          {
+            "value": "I will provide",
+            "quote": "I will provide all required images"
+          }
+        ]
+      },
+      {
+        "slotId": "budget",
+        "status": "Confirmed",
+        "value": "20000",
+        "evidence": [
+          {
+            "value": "20000",
+            "quote": "I can vary my budget up to 20000"
+          }
+        ]
+      },
+      {
+        "slotId": "deadline",
+        "status": "Confirmed",
+        "value": "25th December",
+        "evidence": [
+          {
+            "value": "25th December",
+            "quote": "I need the website by 25th December"
+          }
+        ]
+      },
+      {
+        "slotId": "main_contact",
+        "status": "Confirmed",
+        "value": "Marl BVC",
+        "evidence": [
+          {
+            "value": "Marl BVC",
+            "quote": "my name is Marl BVC"
+          }
+        ]
+      },
+      {
+        "slotId": "look_and_feel",
+        "status": "Unclear",
+        "value": "modern",
+        "evidence": [
+          {
+            "value": "modern",
+            "quote": "I need a modern website"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "business_name": "Confirmed",
+      "business_offers": "Confirmed",
+      "primary_goal": "Confirmed",
+      "images_video_supplier": "Confirmed",
+      "budget": "Confirmed",
+      "deadline": "Confirmed",
+      "main_contact": "Confirmed",
+      "look_and_feel": "Unclear"
+    }
+  },
+  {
+    "id": "colour-short-quote",
+    "requestText": "Use green and white as the primary colours.",
+    "modelItems": [
+      {
+        "slotId": "colour_palette",
+        "status": "Confirmed",
+        "value": "green and white",
+        "evidence": [
+          {
+            "value": "green and white",
+            "quote": "green and white"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "colour_palette": "Confirmed"
+    }
+  },
+  {
+    "id": "colour-full-sentence",
+    "requestText": "Use green and white as the primary colours.",
+    "modelItems": [
+      {
+        "slotId": "colour_palette",
+        "status": "Confirmed",
+        "value": "green and white",
+        "evidence": [
+          {
+            "value": "green and white",
+            "quote": "Use green and white as the primary colours."
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "colour_palette": "Confirmed"
+    }
+  },
+  {
+    "id": "menu-fields",
+    "requestText": "The menu must display item names, descriptions and prices.",
+    "modelItems": [
+      {
+        "slotId": "key_features",
+        "status": "Confirmed",
+        "value": "item names, descriptions and prices",
+        "evidence": [
+          {
+            "value": "item names, descriptions and prices",
+            "quote": "The menu must display item names, descriptions and prices."
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "key_features": "Confirmed"
+    }
+  },
+  {
+    "id": "pages",
+    "requestText": "The website must have Home, Menu, About and Contact pages.",
+    "modelItems": [
+      {
+        "slotId": "page_list",
+        "status": "Confirmed",
+        "value": "Home, Menu, About and Contact",
+        "evidence": [
+          {
+            "value": "Home, Menu, About and Contact",
+            "quote": "Home, Menu, About and Contact pages"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "page_list": "Confirmed"
+    }
+  },
+  {
+    "id": "negation-copywriting",
+    "requestText": "I do not need copywriting services.",
+    "modelItems": [
+      {
+        "slotId": "copywriting",
+        "status": "Unclear",
+        "value": null,
+        "evidence": [
+          {
+            "value": null,
+            "quote": "I do not need copywriting services"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "copywriting": "Unclear"
+    }
+  },
+  {
+    "id": "negation-payments",
+    "requestText": "We do not want online payments.",
+    "modelItems": [
+      {
+        "slotId": "online_selling_payments",
+        "status": "Unclear",
+        "value": null,
+        "evidence": [
+          {
+            "value": null,
+            "quote": "We do not want online payments"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "online_selling_payments": "Unclear"
+    }
+  },
+  {
+    "id": "vague-deadline",
+    "requestText": "We need the site launched soon.",
+    "modelItems": [
+      {
+        "slotId": "deadline",
+        "status": "Unclear",
+        "value": null,
+        "evidence": [
+          {
+            "value": null,
+            "quote": "We need the site launched soon"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "deadline": "Unclear"
+    }
+  },
+  {
+    "id": "vague-budget",
+    "requestText": "Our budget is affordable.",
+    "modelItems": [
+      {
+        "slotId": "budget",
+        "status": "Unclear",
+        "value": "affordable",
+        "evidence": [
+          {
+            "value": "affordable",
+            "quote": "Our budget is affordable"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "budget": "Unclear"
+    }
+  },
+  {
+    "id": "conflicting-deadlines",
+    "requestText": "The deadline is 10 January 2027. The deadline is 20 January 2027.",
+    "modelItems": [
+      {
+        "slotId": "deadline",
+        "status": "Confirmed",
+        "value": "10 January 2027",
+        "evidence": [
+          {
+            "value": "10 January 2027",
+            "quote": "The deadline is 10 January 2027"
+          },
+          {
+            "value": "20 January 2027",
+            "quote": "The deadline is 20 January 2027"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "deadline": "Unclear"
+    }
+  },
+  {
+    "id": "wrong-slot-pages-as-deadline",
+    "requestText": "The website needs 5 pages.",
+    "modelItems": [],
+    "expected": {
+      "deadline": "Missing"
+    }
+  },
+  {
+    "id": "wrong-slot-budget-as-revisions",
+    "requestText": "The budget is ₹15,000.",
+    "modelItems": [],
+    "expected": {
+      "revision_rounds": "Missing"
+    }
+  },
+  {
+    "id": "wrong-slot-name-is-city",
+    "requestText": "We are based in Manipal.",
+    "modelItems": [],
+    "expected": {
+      "business_name": "Missing"
+    }
+  },
+  {
+    "id": "fabricated-quote",
+    "requestText": "I need a website for my bakery.",
+    "modelItems": [],
+    "expected": {
+      "budget": "Missing"
+    }
+  },
+  {
+    "id": "unmentioned-empty-quote",
+    "requestText": "I need a website for my bakery.",
+    "modelItems": [
+      {
+        "slotId": "seo",
+        "status": "Unclear",
+        "value": null,
+        "evidence": []
+      },
+      {
+        "slotId": "hosting",
+        "status": "Unclear",
+        "value": null,
+        "evidence": []
+      }
+    ],
+    "expected": {
+      "seo": "Missing",
+      "hosting": "Missing"
+    }
+  },
+  {
+    "id": "dotted-tech-name",
+    "requestText": "Use ASP.NET for the backend platform.",
+    "modelItems": [
+      {
+        "slotId": "platform_tech_stack",
+        "status": "Confirmed",
+        "value": "ASP.NET",
+        "evidence": [
+          {
+            "value": "ASP.NET",
+            "quote": "Use ASP.NET for the backend platform."
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "platform_tech_stack": "Confirmed"
+    }
+  },
+  {
+    "id": "dotted-abbreviation",
+    "requestText": "We serve customers across the U.S.A and Canada.",
+    "modelItems": [
+      {
+        "slotId": "location_market",
+        "status": "Confirmed",
+        "value": "Canada",
+        "evidence": [
+          {
+            "value": "Canada",
+            "quote": "across the U.S.A and Canada"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "location_market": "Confirmed"
+    }
+  },
+  {
+    "id": "unspaced-budget-deadline",
+    "requestText": "The budget is ₹25,000.The deadline is 30 January 2027.Make it simple.",
+    "modelItems": [
+      {
+        "slotId": "budget",
+        "status": "Confirmed",
+        "value": "₹25,000",
+        "evidence": [
+          {
+            "value": "₹25,000",
+            "quote": "The budget is ₹25,000."
+          }
+        ]
+      },
+      {
+        "slotId": "deadline",
+        "status": "Confirmed",
+        "value": "30 January 2027",
+        "evidence": [
+          {
+            "value": "30 January 2027",
+            "quote": "The deadline is 30 January 2027."
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "budget": "Confirmed",
+      "deadline": "Confirmed"
+    }
+  },
+  {
+    "id": "name-long-quote",
+    "requestText": "Build a website for GreenLeaf Cafe, a vegetarian cafe.",
+    "modelItems": [
+      {
+        "slotId": "business_name",
+        "status": "Confirmed",
+        "value": "GreenLeaf Cafe",
+        "evidence": [
+          {
+            "value": "GreenLeaf Cafe",
+            "quote": "Build a website for GreenLeaf Cafe, a vegetarian cafe."
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "business_name": "Confirmed"
+    }
+  },
+  {
+    "id": "colour-short-quote-no-period",
+    "requestText": "Use green and white as the primary colours",
+    "modelItems": [
+      {
+        "slotId": "colour_palette",
+        "status": "Confirmed",
+        "value": "green and white",
+        "evidence": [
+          {
+            "value": "green and white",
+            "quote": "Use green and white as the primary colours"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "colour_palette": "Confirmed"
+    }
+  },
+  {
+    "id": "colour-false-positive-tea",
+    "requestText": "We sell green and white tea online.",
+    "modelItems": [],
+    "expected": {
+      "colour_palette": "Missing"
+    }
+  },
+  {
+    "id": "negation-direct",
+    "requestText": "Build a bakery website with a gallery. Do not include a payment gateway.",
+    "modelItems": [
+      {
+        "slotId": "key_features",
+        "status": "Confirmed",
+        "value": "gallery",
+        "evidence": [
+          {
+            "value": "gallery",
+            "quote": "gallery"
+          }
+        ]
+      },
+      {
+        "slotId": "online_selling_payments",
+        "status": "Confirmed",
+        "value": "payment gateway",
+        "evidence": [
+          {
+            "value": "payment gateway",
+            "quote": "payment gateway"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "key_features": "Confirmed",
+      "online_selling_payments": "Unclear"
+    }
+  },
+  {
+    "id": "negation-double-and-contradiction",
+    "requestText": "We can't live without a contact form. Include a blog. Actually, do not include a blog.",
+    "modelItems": [
+      {
+        "slotId": "contact_form",
+        "status": "Confirmed",
+        "value": "contact form",
+        "evidence": [
+          {
+            "value": "contact form",
+            "quote": "contact form"
+          }
+        ]
+      },
+      {
+        "slotId": "key_features",
+        "status": "Confirmed",
+        "value": "blog",
+        "evidence": [
+          {
+            "value": "blog",
+            "quote": "Include a blog"
+          }
+        ]
+      }
+    ],
+    "expected": {
+      "contact_form": "Unclear",
+      "key_features": "Unclear"
+    }
+  }
+]
