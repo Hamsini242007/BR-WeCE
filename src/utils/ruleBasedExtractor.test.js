@@ -223,3 +223,42 @@ test("does not classify a definition-of-done sentence as a website feature", () 
   assert.equal(results.find((item) => item.slotId === "key_features").status, "Missing");
   assert.equal(results.find((item) => item.slotId === "definition_of_done").status, "Confirmed");
 });
+
+
+test("Namak brief: extracts the name, audience, menu goal, payment exclusion, suppliers and uncertainty", () => {
+  const request = "I need a website my business , Namak , which is a restaurant . People who visit our restaurant are mainly college students . I have an unlimited budget . I want the website to just show the menu . Images and writing will be provided by nithika , my teammate . It should look tasty . We just want to show our dishes, so we don't want online payments. We would like this before December 2026.";
+  const items = extractRuleBasedItems(request, fullDecisionSlots);
+  const results = checkSlots({ requestText: request, extractedItems: items, slots: fullDecisionSlots });
+  const result = (id) => results.find((item) => item.slotId === id);
+
+  assert.equal(result("business_name").value, "Namak");
+  assert.equal(result("business_name").status, "Confirmed");
+  assert.equal(result("business_offers").value, "restaurant");
+  assert.equal(result("target_audience").value, "college students");
+  assert.equal(result("primary_goal").status, "Confirmed");
+  assert.match(result("primary_goal").value, /show the menu/);
+  assert.match(result("primary_goal").value, /show our dishes/);
+  assert.equal(result("online_selling_payments").status, "Confirmed");
+  assert.match(result("online_selling_payments").value, /don't want online payments/i);
+  assert.equal(result("budget").status, "Unclear");
+  assert.equal(result("text_supplier").value, "nithika");
+  assert.equal(result("images_video_supplier").value, "nithika");
+  assert.equal(result("look_and_feel").status, "Unclear");
+  assert.equal(result("deadline").status, "Unclear");
+
+  for (const item of results.filter((entry) => entry.status !== "Missing")) {
+    for (const evidence of item.evidence) {
+      assert.ok(request.includes(evidence.quote), `${item.slotId} quote must be exact`);
+      if (evidence.value) assert.ok(evidence.quote.toLowerCase().includes(evidence.value.toLowerCase()));
+    }
+  }
+});
+
+test("does not mark a positive payment requirement when the request explicitly rejects payments", () => {
+  const request = "We do not want online payments on the website.";
+  const items = extractRuleBasedItems(request, fullDecisionSlots);
+  const results = checkSlots({ requestText: request, extractedItems: items, slots: fullDecisionSlots });
+  const result = results.find((item) => item.slotId === "online_selling_payments");
+  assert.equal(result.status, "Confirmed");
+  assert.match(result.value, /do not want online payments/i);
+});

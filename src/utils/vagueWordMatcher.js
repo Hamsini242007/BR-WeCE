@@ -28,6 +28,7 @@ export const VAGUE_TERMS = [
   "sleek",
   "stylish",
   "beautiful",
+  "tasty",
   "attractive",
   "stunning",
   "engaging",
