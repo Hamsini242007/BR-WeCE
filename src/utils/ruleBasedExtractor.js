@@ -14,11 +14,13 @@ const RULES = {
     /\b(?:business|company|brand)\s+(?:is\s+)?(?:called|named)\s+([A-Z][\p{L}\p{N}.'&-]*(?:\s+(?:&\s+)?[A-Z][\p{L}\p{N}.'&-]*){0,4})/gu,
     /\b(?:a|an|the)\s+(?:[\p{L}\p{N}-]+\s+){0,3}(?:business|cafe|café|restaurant|shop|store|agency|studio|bakery|clinic|salon|firm)\s+(?:called|named)\s+([A-Z][\p{L}\p{N}.'&-]*(?:\s+(?:&\s+)?[A-Z][\p{L}\p{N}.'&-]*){0,4})/gu,
     /\b([A-Z][\p{L}\p{N}.'&-]*(?:\s+(?:&\s+)?[A-Z][\p{L}\p{N}.'&-]*){0,4}),\s+(?:a|an)\s+(?:[\p{L}\p{N}-]+\s+){0,3}(?:business|cafe|café|restaurant|shop|store|agency|studio|bakery|clinic|salon|gym)\b/gu,
+    /\bfor\s+(?:my|our)\s+business,\s*([A-Z][\p{L}\p{N}.'&-]*(?:\s+(?:&\s+)?[A-Z][\p{L}\p{N}.'&-]*){0,4})\b/gu,
   ],
   business_offers: [
     /\b(a|an)\s+((?:[\p{L}\p{N}-]+\s+){0,3}(?:business|cafe|café|restaurant|shop|store|agency|studio|bakery|clinic|salon|gym))\b/giu,
     /\b(?:we|I)\s+(?:offer|sell|provide)\s+([^.;\n]+)/giu,
     /\b(?:business|company|brand|bakery|shop|store|restaurant|agency|studio)\s+(?:offers?|sells?|provides?)\s+([^.;\n]+)/giu,
+    /\bwhich\s+(?:sells?|offers?|provides?)\s+([^.;,\n]+?)(?=\s+in\b|[.;,\n]|$)/giu,
   ],
   target_audience: [
     /\b(?:for|targeting|aimed at|intended for|designed for)\s+(children|kids|teenagers|students|parents|families|tourists|professionals|businesses|small businesses|freelancers|developers|customers|visitors|[\w -]+ customers)\b/giu,
@@ -53,10 +55,12 @@ const RULES = {
   ],
   page_list: [
     /\b(?:pages?\s+(?:should include|must include|needed are|are)|include|with)\s+((?:the\s+)?(?:home|homepage|about|menu|contact|services|products|pricing|gallery|blog|FAQ|checkout|cart|portfolio|testimonials|booking|shop)(?:\s*,?\s*(?:and|&)?\s*(?:the\s+)?(?:home|homepage|about|menu|contact|services|products|pricing|gallery|blog|FAQ|checkout|cart|portfolio|testimonials|booking|shop))*(?:\s+pages?)?)/giu,
+    /\b(?:website|site)\s+(?:should have|must have|needs?)\s+([^.;\n]+?)\s+pages?\b/giu,
     /\b(Home|Home,?\s+Menu,?\s+About(?:\s+and\s+Contact)?|Home,?\s+About(?:\s+and\s+Contact)?)\s+pages\b/giu,
   ],
   key_features: [
-    /\b(?:features?|functionality)\s+(?:should include|must include|include|needed are|:)?\s*([^.;\n]+)/giu,
+    /\b(?:features?|functionality)\s+(?:should include|must include|include|needed are|:)\s*([^.;\n]+)/giu,
+    /\b(?:customers|users|visitors)\s+(?:must|should|need to)\s+be able to\s+([^.;\n]+)/giu,
     /\b(?:must have|should have|needs? to have|include)\s+(?:a |an )?(gallery|search|filter|booking system|dashboard|user login|live chat|newsletter|blog|shopping cart|wishlist|reviews|testimonials)\b/giu,
   ],
   contact_form: [
@@ -73,7 +77,8 @@ const RULES = {
   ],
   integrations: [
     /\b(?:integrate|integration with|connect(?:ed)? to|integrations? include)\s+([^.;\n]+)/giu,
-    /\b(Google Maps|Google Analytics|Google Pay|Razorpay|Stripe|PayPal|WhatsApp|Mailchimp)\b/giu,
+    /\b(Google Analytics|Google Maps|Google Pay|Stripe|PayPal|Mailchimp)\s+(?:integration|payments?|for\s+(?:payments?|analytics|maps))\b/giu,
+    /\bRazorpay\s+integration\b/giu,
   ],
   multiple_languages: [
     /\b(?:in|support|available in|available in multiple languages including)\s+(English(?:\s+and\s+[A-Z][\w-]+)?|Hindi|Kannada|Spanish|French|German|Arabic|Tamil|Telugu|[A-Z][a-z]+ and [A-Z][a-z]+)\b/gu,
@@ -81,11 +86,12 @@ const RULES = {
   ],
   look_and_feel: [
     /\b(?:look and feel|design style|design should be|style should be)\s*(?:is|:)?\s*([^.;\n]+)/giu,
-    /\b(modern|minimalist|professional|vintage|elegant|playful|corporate|luxurious|classic)\s+(?:design|style|look|website)\b/giu,
+    /\b((?:modern|simple|beautiful|nice|professional|attractive|creative|stunning|user-friendly|premium|elegant|minimalistic|minimalist|visually appealing)(?:\s*,?\s*(?:and|or)?\s*(?:modern|simple|beautiful|nice|professional|attractive|creative|stunning|user-friendly|premium|elegant|minimalistic|minimalist|visually appealing))*)\s+(?:design|style|look|website)\b/giu,
+    /\b(?:a|an)\s+((?:modern|visually stunning|user-friendly|premium|elegant|minimalistic|beautiful|attractive)(?:\s*,?\s*(?:and|or)?\s*(?:modern|visually stunning|user-friendly|premium|elegant|minimalistic|beautiful|attractive))*)\s+(?:e-commerce|website|site)\b/giu,
   ],
   colour_palette: [
-    /\b(?:primary colou?rs?|colou?r palette)\s*(?:are|is|:)?\s*((?:green|white|black|blue|red|yellow|purple|orange|pink|brown|beige|grey|gray)(?:\s*(?:,|and|&)\s*(?:green|white|black|blue|red|yellow|purple|orange|pink|brown|beige|grey|gray)){0,4})\b/giu,
-    /\buse\s+((?:green|white|black|blue|red|yellow|purple|orange|pink|brown|beige|grey|gray)(?:\s*(?:,|and|&)\s*(?:green|white|black|blue|red|yellow|purple|orange|pink|brown|beige|grey|gray)){0,4})\s+as\s+(?:the\s+)?primary colou?rs?\b/giu,
+    /\b(?:primary colou?rs?|colou?r palette)\s*(?:are|is|:)?\s*((?:(?:pastel\s+)?(?:green|white|black|blue|red|yellow|purple|orange|pink|brown|beige|grey|gray))(?:\s*(?:,|and|&)\s*(?:(?:pastel\s+)?(?:green|white|black|blue|red|yellow|purple|orange|pink|brown|beige|grey|gray))){0,4})\b/giu,
+    /\buse\s+((?:(?:pastel\s+)?(?:green|white|black|blue|red|yellow|purple|orange|pink|brown|beige|grey|gray))(?:\s*(?:,|and|&)\s*(?:(?:pastel\s+)?(?:green|white|black|blue|red|yellow|purple|orange|pink|brown|beige|grey|gray))){0,4})\s+as\s+(?:the\s+)?primary colou?rs?\b/giu,
   ],
   logo_brand_assets: [
     /\b(?:use|include|provide|we have)\s+(?:our |the )?(logo|brand assets|existing logo|brand guidelines)\b/giu,
@@ -103,17 +109,19 @@ const RULES = {
     /\b(?:responsive|mobile[- ]friendly|mobile and desktop|mobile,? tablet(?: and desktop)?|desktop and mobile|work on (?:both )?mobile and desktop)\b/giu,
   ],
   text_supplier: [
-    /\b(?:I|we|client|you)\s+(?:will )?(?:write|provide|supply)\s+(?:the )?(?:website )?(?:text|content|copy)\b/giu,
-    /\b(?:content|text|copy)\s+(?:will be provided by|is supplied by)\s+(me|us|the client|the business)\b/giu,
+    /\b(?:I|we|client|you)\s+(?:will )?(?:write|provide|supply)\s+(?:the )?(?:(?:website|product) )?(?:text|content|copy|descriptions)\b/giu,
+    /\bprovide\s+the product photographs and (product descriptions)\b/giu,
+    /\b(?:content|text|copy|descriptions)\s+(?:will be provided by|is supplied by)\s+(me|us|the client|the business)\b/giu,
   ],
   images_video_supplier: [
-    /\b(?:I|we|client|you)\s+(?:will )?(?:provide|supply)\s+(?:the )?(?:images|photos|videos|visuals)\b/giu,
-    /\b(?:I|we|client|you)\s+(?:will )?(?:provide|supply)\s+(?:the )?(?:website )?(?:text and )?(?:images|photos|videos)\b/giu,
-    /\b(?:images|photos|videos)\s+(?:will be provided by|are supplied by)\s+(me|us|the client|the business)\b/giu,
+    /\b(?:I|we|client|you)\s+(?:will )?(?:provide|supply)\s+(?:the )?(?:(?:product|website) )?(?:images|photos|photographs|videos|visuals)\b/giu,
+    /\b(?:I|we|client|you)\s+(?:will )?(?:provide|supply)\s+(?:the )?(?:website )?(?:text and )?(?:images|photos|photographs|videos)\b/giu,
+    /\b(?:images|photos|photographs|videos)\s+(?:will be provided by|are supplied by)\s+(me|us|the client|the business)\b/giu,
   ],
   copywriting: [
     /\b(?:copywriting|content writing|write the website content|professional copy)\b/giu,
-    /\b(?:need|require|want)\s+(?:you to )?(?:write|create)\s+(?:the )?(?:website )?(?:content|copy|text)\b/giu,
+    /\b(?:need|require|want)\s+(?:you to )?(?:write|create|help (?:us )?write)\s+(?:the )?(?:(?:website|homepage) )?(?:content|copy|text)\b/giu,
+    /\bneed assistance writing the (?:homepage|website) content\b/giu,
   ],
   content_ready_date: [
     /\b(?:content|text|images|assets)\s+(?:will be )?(?:ready|available|provided)\s+(?:by|on)\s+([\w ,/-]+?)(?=[.;,]|$)/giu,
@@ -122,13 +130,17 @@ const RULES = {
     /\b(privacy policy|terms and conditions|terms of service|cookie policy|refund policy|legal pages?)\b/giu,
   ],
   platform_tech_stack: [
-    /\b(?:use|built with|built using|developed in|tech stack(?: is)?|platform(?: is)?)\s+(React(?:\.js)?|Next\.js|Vue(?:\.js)?|Angular|WordPress|Shopify|Webflow|Wix|HTML\s*\/\s*CSS|Node\.js|Django|Laravel|PHP|Python)\b/giu,
+    /\b(?:use|built with|built using|developed in|tech stack(?: is)?|platform(?: is)?|frontend(?: is| uses?)?|backend(?: is| uses?)?|database(?: is| uses?)?)\s+(React(?:\.js)?|Next\.js|Vue(?:\.js)?|Angular|WordPress|Shopify|Webflow|Wix|HTML\s*\/\s*CSS|Node\.js|Express(?:\.js)?|MongoDB|PostgreSQL|MySQL|Django|Laravel|PHP|Python)\b/giu,
+    /\b(?:with|using|and)\s+(Node\.js|Express(?:\.js)?|MongoDB|PostgreSQL|MySQL)\b/giu,
   ],
   domain_name: [
     /\b(?:domain(?: name)?(?: is|:)?|use the domain)\s+([\w-]+\.[a-z]{2,}(?:\.[a-z]{2,})?)/giu,
+    /\b(?:need|require|include|arrange|handle)\s+(domain registration)\b/giu,
   ],
   hosting: [
     /\b(?:host(?:ing)?(?: on| with| provider is)?|deploy(?:ed)? on)\s+(Vercel|Netlify|AWS|Amazon Web Services|Hostinger|GoDaddy|Bluehost|DigitalOcean|Firebase)\b/giu,
+    /\b(?:need|require|include|arrange|handle)\s+(hosting(?: setup)?)\b/giu,
+    /,\s*(hosting(?: setup)?)\b/giu,
   ],
   seo: [
     /\b(?:SEO|search engine optimisation|search engine optimization|meta tags|sitemap for search engines)\b/giu,
@@ -145,6 +157,7 @@ const RULES = {
   budget: [
     /\b(?:budget|cost|price|pay)\s*(?:is|of|:|around|about|up to)?\s*((?:₹|Rs\.?\s?|INR\s?)(?:\d[\d,]*(?:\.\d{1,2})?)|(?:\$|€|£)\s?\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s?(?:rupees|INR|USD|dollars|euros|pounds))\b/giu,
     /\b(?:budget|cost)\s*(?:is|:)?\s*(flexible|not decided|to be discussed|unlimited)\b/giu,
+    /\b(?:ideally\s+)?around\s+((?:₹|Rs\.?\s?|INR\s?)(?:\d[\d,]*(?:\.\d{1,2})?)|(?:\$|€|£)\s?\d[\d,]*(?:\.\d{1,2})?)\b/giu,
   ],
   deadline: [
     /\b(?:deadline|due date|deliver(?:ed)? by|finish(?:ed)? by|complete by|launch by)\s*(?:is|:|of)?\s*(\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4})\b/giu,
@@ -165,10 +178,11 @@ const RULES = {
   ],
   communication_channel: [
     /\b(?:communicate|communication|updates|contact me)\s+(?:via|through|on|by)\s+(email|WhatsApp|Slack|Microsoft Teams|phone|Zoom|電話)\b/giu,
+    /\b(?:preferred )?communication method is\s+(email|WhatsApp|Slack|Microsoft Teams|phone|Zoom)\b/giu,
     /\b(email|WhatsApp|Slack|Microsoft Teams|Zoom)\s+(?:updates|communication)\b/giu,
   ],
   revision_rounds: [
-    /\b(\d+)\s+rounds? of revisions?\b/giu,
+    /\b(\d+|one|two|three|four|five|six)\s+rounds? of revisions?\b/giu,
     /\b(?:revisions?|revision rounds?)\s*(?:are|:|limited to)?\s*(\d+)\b/giu,
   ],
   approval_process: [
@@ -179,6 +193,7 @@ const RULES = {
   ],
   post_launch_support: [
     /\b(?:post[- ]launch support|maintenance|support after launch|ongoing support)\s*(?:for|is|:)?\s*([^.;\n]+)/giu,
+    /\b(?:one|two|three|four|five|\d+)\s+months? of post[- ]launch support\b/giu,
     /\b(?:\d+\s+months? of support|no maintenance|no post[- ]launch support)\b/giu,
   ],
   ownership_handover: [
@@ -230,16 +245,16 @@ function buildItem(slotId, evidence) {
   const distinct = new Set(evidence.map((entry) => entry.value.toLocaleLowerCase()));
   const singleValueSlots = new Set([
     "business_name", "location_market", "number_of_pages", "deadline",
-    "budget", "domain_name", "platform_tech_stack", "hosting",
+    "budget", "domain_name", "hosting",
     "main_contact", "revision_rounds",
   ]);
 
   // A deterministic rule can confirm a directly quoted fact. If a slot that
   // expects one value has competing candidates, retain evidence as Unclear.
   if (singleValueSlots.has(slotId) && distinct.size > 1) {
-    // Preserve conflicting deadlines as Unclear; for other single-value slots
-    // do not choose one candidate over another.
-    if (slotId !== "deadline") return null;
+    // Preserve conflicting dates and budget statements as Unclear. For other
+    // single-value slots, do not choose one candidate over another.
+    if (!["deadline", "budget"].includes(slotId)) return null;
     return { slotId, status: "Unclear", value: null, evidence };
   }
 
